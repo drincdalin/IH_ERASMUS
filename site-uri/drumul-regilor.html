@@ -1,0 +1,339 @@
+<title>Drumul regilor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Concept: un film într-un singur peisaj. Scena mare de sus prinde viață (soare, nori, păsări, construcții care cresc, un an care curge), dedesubt un singur pas pe ecran. O singură culoare de accent. */
+:root{
+  --bg:#F6F7F5; --surface:#FFFFFF; --ink:#1A1F1C; --muted:#4B5650; --line:#D3D9D3;
+  --accent:#1F4E8C; --accent-ink:#FFFFFF; --ok:#17673A; --no:#9B2C1F; --soft:#E8EEF7;
+  --serif:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  --sans:Arial,"Helvetica Neue",Helvetica,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121614; --surface:#1B211E; --ink:#EDF1EC; --muted:#B0BBB3; --line:#36413A;
+  --accent:#8FB6F2; --accent-ink:#0D1A2E; --ok:#74D69E; --no:#FF9F90; --soft:#1F2A3A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1B211E; --ink:#EDF1EC; --muted:#B0BBB3; --line:#36413A;
+  --accent:#8FB6F2; --accent-ink:#0D1A2E; --ok:#74D69E; --no:#FF9F90; --soft:#1F2A3A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:112.5%}
+body{background:var(--bg);color:var(--ink);font:1rem/1.65 var(--sans);margin:0;padding-block:0;padding-left:0;padding-right:0;overflow-x:hidden}
+p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.in{max-width:40rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{font:700 1rem/1 var(--sans);min-height:48px;min-width:48px;padding:0 1.4rem;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+/* scena */
+.scene{position:relative;height:clamp(300px,52vh,520px);overflow:hidden;background:#222;--mx:0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+.hud{position:absolute;left:0;right:0;top:0;z-index:3;padding-top:max(12px,env(safe-area-inset-top,0px))}
+.hud .in{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.pill{font-weight:700;background:rgba(14,18,16,.66);color:#fff;border-radius:999px;padding:.35rem .9rem;font-family:var(--serif);font-size:1.05rem;backdrop-filter:blur(6px)}
+.sz{display:flex;gap:.3rem}
+.sz .btn{min-height:44px;min-width:44px;padding:0 .6rem;font-size:.9rem;background:rgba(14,18,16,.66);color:#fff;border-color:transparent}
+.yr{position:absolute;left:0;right:0;bottom:1.3rem;z-index:3}
+.yr .in{display:flex;align-items:baseline;gap:.5rem}
+.yr .n{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-weight:700;min-width:4ch;text-align:right;font-size:clamp(2.6rem,9vw,4.4rem);line-height:1;color:#fff;background:rgba(14,18,16,.66);border-radius:14px;padding:.25rem .8rem .3rem;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
+.yr .e{color:#fff;background:rgba(14,18,16,.66);border-radius:10px;padding:.2rem .6rem;font-weight:700;font-size:.95rem}
+.prog{margin:1rem 0 1.4rem}
+.prog p{color:var(--muted);font-size:.95rem;margin-bottom:.4rem}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .6s cubic-bezier(.3,.8,.3,1)}
+.when{color:var(--accent);font-weight:700;font-size:.95rem;margin-bottom:.4rem}
+h2{font-size:2.2rem;margin-bottom:1rem}
+.body{display:grid;gap:.9rem;font-size:1.05rem}
+.q{margin-top:1.8rem;padding:1.2rem;background:var(--soft);border-radius:16px}
+.q .lab{font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.q .ask{font-weight:700;margin-bottom:.8rem}
+.opt{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem .9rem;background:var(--surface);border:2px solid var(--line);border-radius:12px;margin-bottom:.5rem;cursor:pointer;min-height:48px;transition:transform .15s,border-color .15s}
+.opt:hover{transform:translateX(3px);border-color:var(--accent)}
+.opt input{margin-top:.3rem;width:1.1rem;height:1.1rem;accent-color:var(--accent);flex:none}
+.opt.ok{border-color:var(--ok)}
+.opt.no{border-color:var(--no)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.fb{margin-top:.6rem;min-height:1.6rem}
+.fb .g{color:var(--ok);font-weight:700}
+.fb .b{color:var(--no);font-weight:700}
+details{margin-top:1.2rem;border:2px solid var(--line);border-radius:14px;background:var(--surface)}
+summary{min-height:48px;padding:.7rem 1rem;cursor:pointer;font-weight:700;display:flex;align-items:center}
+details .inn{padding:0 1rem 1rem;display:grid;gap:.7rem}
+details .dis{border-left:4px solid var(--accent);padding-left:.8rem;color:var(--muted)}
+.nav{display:flex;justify-content:space-between;gap:.8rem;margin:2.2rem 0 3rem}
+.pick{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin-bottom:1rem}
+.pick button{min-height:56px;padding:.6rem;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:700 1rem/1.3 var(--sans);cursor:pointer;transition:transform .15s,border-color .15s}
+.pick button:hover{transform:translateY(-2px);border-color:var(--accent)}
+.pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.card{padding:1.2rem;border:2px solid var(--line);border-radius:16px;background:var(--surface);display:grid;gap:.8rem}
+.card dt{font-weight:700;color:var(--accent);font-size:.95rem}
+.card dd{margin:0 0 .4rem}
+.card dl{margin:0}
+.tablewrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:30rem}
+th,td{padding:.8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:.97rem}
+thead th{font-family:var(--serif);font-weight:400;font-size:1.05rem}
+tbody th{color:var(--accent);width:6.5rem}
+tr:last-child th,tr:last-child td{border-bottom:0}
+textarea{width:100%;min-height:6rem;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:.8rem;resize:vertical}
+.mem{margin-top:1.6rem;padding:1.2rem;border-left:5px solid var(--accent);background:var(--surface);border-radius:0 14px 14px 0}
+.mem b{display:block;margin-bottom:.3rem}
+/* apariția textului */
+.rv>*{animation:rise .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--k,0)*90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* peisaj */
+.sky{opacity:0;transition:opacity 1.4s}
+.sun{transition:transform 1.6s cubic-bezier(.4,0,.2,1),opacity 1.2s}
+.px{transform:translateX(calc(var(--mx) * var(--d) * 1px));transition:transform .4s ease-out}
+.idle{animation:idle 16s ease-in-out infinite alternate}
+.idle.b2{animation-duration:22s;animation-direction:alternate-reverse}
+@keyframes idle{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+.stars,.tint,.moon,.smoke,.roads,.glowA,.glowB{transition:opacity 1.4s}
+.stars,.moon,.smoke,.roads,.glowA,.glowB{opacity:0}
+.tint{opacity:0}
+.stars circle{animation:tw 3.2s ease-in-out infinite alternate}
+.stars circle:nth-child(2n){animation-duration:2.4s;animation-delay:-1s}
+.stars circle:nth-child(3n){animation-duration:4s;animation-delay:-2s}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.cloud{animation:drift 70s linear infinite;transition:opacity 1.4s}
+.cloud.c2{animation-duration:95s;animation-delay:-40s}
+.cloud.c3{animation-duration:80s;animation-delay:-65s}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(1000px)}}
+.bird{animation:fly 22s linear infinite;transition:opacity 1.2s}
+.bird.b2{animation-duration:30s;animation-delay:-12s}
+@keyframes fly{from{transform:translate(-60px,var(--y,60px))}to{transform:translate(880px,calc(var(--y,60px) - 40px))}}
+.bird path{animation:flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+.rays{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.b{transform-box:fill-box;transform-origin:50% 100%;transform:scale(1,0);transition:transform .35s ease-in}
+[data-ch="0"] .e0 .b,[data-ch="1"] .e1 .b,[data-ch="2"] .e2 .b,[data-ch="3"] .e3 .b,[data-ch="4"] .e4 .b{transform:none;transition:transform .8s cubic-bezier(.2,.9,.3,1.25) calc(var(--i) * .13s + .35s)}
+[data-ch="0"] .s0,[data-ch="1"] .s1,[data-ch="2"] .s2,[data-ch="3"] .s3,[data-ch="4"] .s4{opacity:1}
+[data-ch="0"] .sun{transform:translate(150px,150px)}
+[data-ch="1"] .sun{transform:translate(260px,95px)}
+[data-ch="2"] .sun{transform:translate(420px,55px)}
+[data-ch="3"] .sun{transform:translate(690px,150px)}
+[data-ch="4"] .sun{transform:translate(760px,300px);opacity:0}
+[data-ch="3"] .stars{opacity:.35}[data-ch="4"] .stars,[data-ch="4"] .moon,[data-ch="4"] .roads{opacity:1}
+[data-ch="3"] .smoke{opacity:1}
+[data-ch="1"] .glowA,[data-ch="2"] .glowB{opacity:1}
+[data-ch="3"] .tint{opacity:.2}[data-ch="4"] .tint{opacity:.38}
+[data-ch="3"] .cloud,[data-ch="4"] .cloud{opacity:.25}
+[data-ch="3"] .bird,[data-ch="4"] .bird{opacity:0}
+.smoke path{stroke-dasharray:4 8;animation:rise2 3s linear infinite}
+@keyframes rise2{to{stroke-dashoffset:-48}}
+.walk{animation:walk 5s linear infinite;visibility:hidden}[data-ch="3"] .walk{visibility:visible}
+@keyframes walk{from{transform:translateX(-30px);opacity:0}15%{opacity:1}to{transform:translateX(110px);opacity:0}}
+.roads path{animation:march 1.6s linear infinite}
+@keyframes march{to{stroke-dashoffset:-24}}
+.roads circle{transform-box:fill-box;transform-origin:center;animation:beat 1.8s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.35)}}
+.flare{opacity:0;transform-box:fill-box;transform-origin:center}
+.scene.pop .flare{animation:flare .9s ease-out}
+@keyframes flare{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(3)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.px{transform:none}}
+@media(max-width:600px){h2{font-size:1.75rem}}
+</style>
+
+<div class="scene" id="scene" data-ch="0">
+  <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sk0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B58A"/><stop offset=".55" stop-color="#F7D9B8"/><stop offset="1" stop-color="#BBD5E6"/></linearGradient>
+      <linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB4E0"/><stop offset="1" stop-color="#D9ECF2"/></linearGradient>
+      <linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C8BD0"/><stop offset="1" stop-color="#BFE0F3"/></linearGradient>
+      <linearGradient id="sk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4B3A73"/><stop offset=".6" stop-color="#C5675A"/><stop offset="1" stop-color="#F2A65A"/></linearGradient>
+      <linearGradient id="sk4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1230"/><stop offset="1" stop-color="#2C3B6B"/></linearGradient>
+      <radialGradient id="gl"><stop offset="0" stop-color="#FFD76A" stop-opacity=".95"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sunglow"><stop offset="0" stop-color="#FFF1C2" stop-opacity=".9"/><stop offset="1" stop-color="#FFF1C2" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect class="sky s0" width="800" height="300" fill="url(#sk0)"/>
+    <rect class="sky s1" width="800" height="300" fill="url(#sk1)"/>
+    <rect class="sky s2" width="800" height="300" fill="url(#sk2)"/>
+    <rect class="sky s3" width="800" height="300" fill="url(#sk3)"/>
+    <rect class="sky s4" width="800" height="300" fill="url(#sk4)"/>
+    <g class="stars" fill="#fff"><circle cx="60" cy="30" r="1.6"/><circle cx="140" cy="70" r="1.2"/><circle cx="230" cy="24" r="1.5"/><circle cx="330" cy="56" r="1.2"/><circle cx="420" cy="22" r="1.6"/><circle cx="520" cy="62" r="1.2"/><circle cx="590" cy="28" r="1.5"/><circle cx="700" cy="80" r="1.3"/><circle cx="760" cy="38" r="1.6"/><circle cx="90" cy="110" r="1.1"/><circle cx="470" cy="100" r="1.1"/></g>
+    <g class="px" style="--d:-6"><g class="idle b2">
+      <g class="sun"><circle r="70" fill="url(#sunglow)"/><g class="rays" stroke="#FFE9A8" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M0 -44V-58M0 44V58M-44 0H-58M44 0H58M31 -31l10 -10M-31 31l-10 10M31 31l10 10M-31 -31l-10 -10"/></g><circle r="26" fill="#FFE29A"/></g>
+      <g class="moon"><circle cx="650" cy="70" r="40" fill="url(#sunglow)"/><circle cx="650" cy="70" r="18" fill="#EDEFF7"/><circle cx="657" cy="66" r="15" fill="#2A3A6C" opacity=".35"/></g>
+      <g class="cloud" opacity=".85" transform="translate(0 0)"><g fill="#fff" opacity=".8" transform="translate(0 40)"><ellipse cx="0" cy="0" rx="42" ry="11"/><ellipse cx="22" cy="-8" rx="26" ry="10"/><ellipse cx="-20" cy="-6" rx="22" ry="9"/></g></g>
+      <g class="cloud c2" opacity=".85"><g fill="#fff" opacity=".7" transform="translate(0 85)"><ellipse cx="0" cy="0" rx="55" ry="12"/><ellipse cx="28" cy="-9" rx="30" ry="11"/><ellipse cx="-26" cy="-7" rx="26" ry="10"/></g></g>
+      <g class="cloud c3" opacity=".85"><g fill="#fff" opacity=".6" transform="translate(0 20)"><ellipse cx="0" cy="0" rx="34" ry="9"/><ellipse cx="18" cy="-7" rx="20" ry="8"/></g></g>
+      <g class="bird" style="--y:70px" fill="none" stroke="#3A3326" stroke-width="1.6" stroke-linecap="round"><path d="M0 0q4 -5 8 0q4 -5 8 0"/></g>
+      <g class="bird b2" style="--y:100px" fill="none" stroke="#3A3326" stroke-width="1.6" stroke-linecap="round"><path d="M0 0q3 -4 6 0q3 -4 6 0"/></g>
+    </g></g>
+    <g class="px" style="--d:-10"><g class="idle"><path d="M-30 270 C70 230 130 250 200 225 S330 190 410 215 S560 200 640 225 S750 215 830 230 L830 450 L-30 450Z" fill="#CFC5A8" transform="translate(0 -90)"/></g></g>
+    <g class="px" style="--d:-16"><g class="idle b2"><path d="M-30 305 C80 275 150 292 230 268 S360 250 430 270 S600 255 690 280 S770 275 830 285 L830 450 L-30 450Z" fill="#AAA57E" transform="translate(0 -90)"/></g></g>
+    <g class="px" style="--d:-24"><g transform="translate(0 -90)">
+      <path d="M-30 330 C90 300 170 310 250 285 C330 262 380 238 440 236 C510 234 560 262 640 275 C710 286 760 280 830 292 L830 450 L-30 450Z" fill="#6E7648"/>
+      <circle class="glowA" cx="460" cy="190" r="70" fill="url(#gl)"/><circle class="glowB" cx="440" cy="170" r="90" fill="url(#gl)"/>
+      <!-- Saul -->
+      <g class="era e0"><g transform="translate(440 236) scale(1.45) translate(-440 -236)">
+        <g class="b" style="--i:0" fill="#5E5238"><rect x="428" y="212" width="28" height="26"/><rect x="428" y="207" width="6" height="6"/><rect x="439" y="207" width="6" height="6"/><rect x="450" y="207" width="6" height="6"/></g>
+        <path class="b" style="--i:1" fill="#B79A62" d="M380 242l16-20 16 20z"/><path class="b" style="--i:2" fill="#B79A62" d="M406 244l14-17 14 17z"/><path class="b" style="--i:3" fill="#B79A62" d="M470 246l13-16 13 16z"/></g></g>
+      <!-- David -->
+      <g class="era e1"><g transform="translate(440 236) scale(1.45) translate(-440 -236)">
+        <rect class="b" style="--i:0" x="398" y="226" width="86" height="14" fill="#CDBB90"/><rect class="b" style="--i:1" x="410" y="212" width="62" height="14" fill="#CDBB90"/><rect class="b" style="--i:2" x="424" y="198" width="36" height="14" fill="#CDBB90"/>
+        <g class="b" style="--i:3" fill="#9E8A5E"><rect x="486" y="230" width="18" height="10"/><rect x="376" y="230" width="18" height="10"/></g>
+        <path class="b" style="--i:4" d="M520 246l16-20 16 20z" fill="#C79A3A"/></g></g>
+      <!-- Solomon -->
+      <g class="era e2"><g transform="translate(440 236) scale(1.45) translate(-440 -236)">
+        <g class="b" style="--i:0"><rect x="474" y="208" width="70" height="28" fill="#CDBB90"/><rect x="474" y="202" width="70" height="7" fill="#9E8A5E"/></g>
+        <g class="b" style="--i:1"><rect x="404" y="188" width="64" height="48" fill="#E8D9AE"/><rect x="412" y="204" width="8" height="32" fill="#F5E9C4"/><rect x="452" y="204" width="8" height="32" fill="#F5E9C4"/></g>
+        <rect class="b" style="--i:2" x="398" y="182" width="76" height="8" fill="#C79A3A"/>
+        <g class="b" style="--i:3" fill="#2F5A32"><path d="M580 250l12-40 12 40z"/><path d="M600 254l10-34 10 34z"/></g></g></g>
+      <!-- Ruine -->
+      <g class="era e3"><g transform="translate(440 236) scale(1.45) translate(-440 -236)">
+        <g class="b" style="--i:0" fill="#7C7258"><rect x="408" y="214" width="10" height="26"/><rect x="430" y="224" width="10" height="16"/></g>
+        <g class="b" style="--i:1" fill="#7C7258"><path d="M452 240l4-26 8 4-2 22z"/><path d="M380 242l24-8 10 10z"/></g>
+        <g class="smoke" stroke="#4B4452" stroke-width="4" fill="none" stroke-linecap="round"><path d="M414 212C404 190 428 180 414 150"/><path d="M444 222C432 200 458 190 446 160"/></g>
+        <g class="walk" fill="#2B2330"><circle cx="560" cy="262" r="3"/><circle cx="578" cy="266" r="3"/><circle cx="596" cy="270" r="3"/><circle cx="614" cy="272" r="3"/><circle cx="632" cy="274" r="3"/></g></g></g>
+      <!-- Drumuri -->
+      <g class="era e4"><circle class="b" style="--i:0" cx="436" cy="236" r="10" fill="#E9C46A"/></g>
+      <g class="roads"><g fill="none" stroke="#E9D9A6" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"><path d="M436 236 C 330 250, 190 290, 104 322"/><path d="M436 236 C 560 238, 690 270, 728 290"/><path d="M436 236 C 500 200, 570 130, 576 80"/></g><g fill="#E9C46A"><circle cx="104" cy="322" r="9"/><circle cx="728" cy="290" r="9"/><circle cx="576" cy="80" r="9"/></g></g>
+      <circle class="flare" cx="440" cy="220" r="40" fill="url(#gl)"/>
+    </g></g>
+    <g class="px" style="--d:-34"><path d="M-30 282 C120 262 250 275 360 258 S600 250 830 270 L830 300 L-30 300Z" fill="#4C5233"/></g>
+    <rect class="tint" width="800" height="300" fill="#0B1230"/>
+  </svg>
+  <div class="hud"><div class="in"><span class="pill">Drumul regilor</span><div class="sz" role="group" aria-label="Mărimea textului"><button class="btn" id="szDown" aria-label="Text mai mic">A−</button><button class="btn" id="szUp" aria-label="Text mai mare">A+</button></div></div></div>
+  <div class="yr"><div class="in"><span class="n" id="yrN" aria-hidden="true">1030</span><span class="e" id="yrE" aria-hidden="true">î.Hr.</span></div></div>
+</div>
+
+<div class="in">
+  <div class="prog">
+    <p id="progTxt" aria-live="polite">Pasul 1 din 6</p>
+    <div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-label="Progres" id="bar"><i id="barI" style="width:16.6%"></i></div>
+  </div>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const YEARS=[-1030,-1010,-970,-586,1096,-970];
+const STEPS=[
+{ch:0,when:'c. 1030–1010 î.Hr.',title:'Saul, primul rege',
+ txt:['Triburile din dealurile Israelului trăiau separat, în clanuri. Filistenii, de pe coasta mării, le atacau tot mai des.','Triburile cer un rege care să le conducă la luptă, iar Saul este ales. Curtea lui, la Ghibea, este foarte mică.','Saul nu are funcționari și nu strânge taxe. Moare în luptă, în jurul anului 1010 î.Hr.'],
+ q:{ask:'Ce i-a făcut pe israeliți să ceară un rege?',o:[['Amenințarea militară a filistenilor',1,'Da. Aveau nevoie de un conducător în război.'],['O secetă lungă',0,'Nu. Textul nu vorbește despre secetă. Gândește-te la vecinii periculoși.'],['O invazie a Egiptului',0,'Nu. Egiptul era slab în regiune în acea vreme. Pericolul venea de mai aproape.']]},
+ how:['Cartea 1 Samuel din Biblie. A fost scrisă cu sute de ani după evenimente.','Săpăturile arată orașe filisteene puternice, precum Ekron și Ashkelon.'],
+ dis:'dacă Saul a condus un adevărat stat sau doar un grup de clanuri. Mulți cred că a doua variantă este mai probabilă.'},
+{ch:1,when:'c. 1010–970 î.Hr.',title:'David face din Ierusalim capitala',
+ txt:['David conduce întâi tribul Iuda, din Hebron. Apoi îl acceptă și triburile din nord.','El cucerește Ierusalimul, un oraș care nu aparținea niciunui trib, și îl face capitală.','Aduce acolo Chivotul, cufărul sfânt. Așa, conducerea și religia se află pe același deal.'],
+ q:{ask:'De ce era Ierusalimul o capitală bună?',o:[['Nu aparținea niciunui trib și era între nord și sud',1,'Da. Nimeni nu putea spune că este „orașul lui”.'],['Era cel mai mare oraș din regiune',0,'Probabil nu. Chiar și cele mai mari estimări vorbesc despre un oraș mic, pe un deal.'],['Avea un port la mare',0,'Nu. Ierusalimul este în interior, în munți.']]},
+ how:['Cartea 2 Samuel din Biblie, scrisă mai târziu de oameni care îi admirau familia.','Inscripția de la Tel Dan (secolul IX î.Hr.). A scris-o un rege vecin, dușman, și pomenește „Casa lui David”. Ea arată că dinastia era cunoscută, dar nu ne spune ce a făcut David.'],
+ dis:'cât de mare era Ierusalimul lui David: un oraș important sau doar o cetate mică.'},
+{ch:2,when:'c. 970–931 î.Hr.',title:'Solomon construiește un stat',
+ txt:['Solomon împarte țara în 12 districte. Fiecare trebuie să hrănească curtea câte o lună pe an.','Cere și muncă obligatorie pentru construcții. Ridică Templul din Ierusalim, loc de închinare pentru tot poporul.','Nordul plătește cel mai mult. După moartea lui (c. 931 î.Hr.), triburile din nord se revoltă.'],
+ q:{ask:'Ce urmare avea împărțirea în 12 districte?',o:[['Triburile depindeau mai mult de rege și de curte',1,'Da. Vechile legături între membrii aceluiași trib slăbeau.'],['Fiecare trib devenea independent',0,'Nu. Funcționarii răspundeau în fața regelui.'],['Dispăreau taxele',0,'Nu. Textul vorbește despre poveri grele. Ele au dus la revoltă.']]},
+ how:['Cartea 1 Regi (capitolele 3–11). A fost scrisă mult mai târziu și îl laudă pe Solomon.','Din Templu nu s-a găsit nimic, pentru că locul nu poate fi săpat. Știm despre el doar din text.'],
+ dis:'dacă porțile din Hațor, Meghido și Ghezer sunt din vremea lui Solomon sau mai târzii. De răspuns depinde cât de mare era regatul lui Solomon.'},
+{ch:3,when:'931 î.Hr. – 135 d.Hr.',title:'Regatul se destramă',
+ list:['Regatul unit se împarte: Israel în nord și Iuda în sud (c. 931 î.Hr.).','În 722 î.Hr. asirienii cuceresc Israelul.','În 586 î.Hr. babilonienii distrug Ierusalimul și Templul. Duc o parte din conducători în Babilon. Este Exilul babilonian.','Perșii cuceresc Babilonul în 539 î.Hr. și permit întoarcerea. Al Doilea Templu este gata în jur de 516 î.Hr.','Romanii distrug Templul în 70 d.Hr. și înving răscoala lui Bar Kohba (132–135 d.Hr.). Mulți evrei trăiau deja în afara țării. Aceasta este Diaspora.'],
+ q:{ask:'Care sursă NU este din Biblie?',o:[['Cronica babiloniană și Cilindrul lui Cirus',1,'Da. Le-au scris imperiile învingătoare, nu autorii Bibliei.'],['Cartea 1 Regi',0,'Nu. Aceasta face parte din Biblie.'],['Psalmii',0,'Nu. Și Psalmii sunt o carte biblică.']]},
+ how:['Cronica babiloniană notează cucerirea Ierusalimului în 597 î.Hr.','Cilindrul lui Cirus (539 î.Hr.) arată că regele persan lăsa popoarele deportate să se întoarcă acasă.'],
+ dis:'dacă toți au fost exilați. Babilonienii au dus mai ales conducătorii. Comunități evreiești existau deja și în Egipt.'},
+{ch:4,when:'c. 600–1350 d.Hr.',title:'Trei comunități în Evul Mediu',pick:true,
+ txt:['Evreii din Evul Mediu aveau aceleași texte și aceleași legi. Dar trăiau sub conducători diferiți. Alege o comunitate.'],
+ q:{ask:'Ce arată aceste exemple despre protecția primită de evrei?',o:[['Depindea de interesele conducătorilor și putea dispărea',1,'Da. Când interesul se schimba, protecția se oprea.'],['Era mereu sigură',0,'Nu. Au fost expulzări și atacuri în toate cele trei regiuni.'],['Nu a existat deloc',0,'Nu. În multe perioade conducătorii au protejat comunitățile. Dar protecția era nesigură.']]},
+ how:['Cronici ebraice despre atacurile din 1096 și actul episcopului din Speyer (1084).','Scrisori din Geniza din Cairo, un depozit de documente medievale (secolele X–XIII).'],
+ dis:'dacă Spania medievală a fost o „epocă de aur” a conviețuirii. Au existat și colaborare, și violență (de exemplu, Granada, 1066).'},
+{ch:4,when:'Recapitulare',title:'Ce s-a schimbat între Saul și Solomon?',recap:true}
+];
+
+const COMM={
+ ba:{n:'Babilonia',w:'secolele VII–XI, califatul',trai:'Învățați și negustori. Academiile din Sura și Pumbedita răspundeau la întrebări de lege din toată lumea. Talmudul babilonian devine textul principal.',pericol:'Ca nemusulmani, plăteau o taxă specială și aveau restricții la cult.',protej:'Califii, în schimbul taxei. Comunitatea își avea propriile tribunale.'},
+ ib:{n:'Iberia',w:'secolele X–1492',trai:'Sub califatul din Córdoba, evreii erau medici, poeți și sfetnici. Maimonide, născut la Córdoba în 1138, scrie „Ghidul rătăciților” în jur de 1190.',pericol:'Almohazii (secolul XII) cer convertire sau plecare. În 1492, prin Edictul de la Alhambra, regii catolici cer convertire sau expulzare.',protej:'Regii și conducătorii care aveau nevoie de medici, bani și sfetnici. Protecția dispărea când interesul se schimba.'},
+ rh:{n:'Renania',w:'secolele XI–XIV',trai:'În Speyer, Worms și Mainz, episcopul din Speyer le dă în 1084 un cartier cu ziduri și drept de comerț. Rashi (1040–1105) studiază la Worms și Mainz și predă la Troyes.',pericol:'În 1096 cruciații atacă comunitățile din Speyer, Worms și Mainz. Urmează expulzări (Anglia 1290, Franța 1306) și acuzații în timpul Morții Negre (1348–1350).',protej:'Episcopii și regii, care îi protejau pentru taxe. Unii episcopi au adăpostit evrei în 1096, alții nu au reușit.'}
+};
+const RECAP=[
+ ['Capitala','Ghibea, o cetate mică','Hebron, apoi Ierusalim','Ierusalim, cu palat și Templu'],
+ ['Cum conduce','Prin loialitate personală. Fără taxe și funcționari.','Cu o curte mică și luptători loiali.','12 districte, hrană pentru curte și muncă obligatorie.'],
+ ['Religia','Profeți și sanctuare locale','Chivotul adus la Ierusalim','Templul, sanctuar pentru tot poporul']
+];
+
+let cur=0;const answered={};let commSel=null;
+const main=$('#main'),scene=$('#scene');
+let shownYear=YEARS[0],tw=null;
+function fmtYear(n){return n<0?[String(-n),'î.Hr.']:[String(n),'d.Hr.']}
+function paintYear(n){const [a,b]=fmtYear(Math.round(n));$('#yrN').textContent=a;$('#yrE').textContent=b}
+function tweenYear(to){
+  if(tw)cancelAnimationFrame(tw);
+  if(reduce){shownYear=to;paintYear(to);return}
+  const from=shownYear,t0=performance.now(),dur=1300;
+  (function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);shownYear=from+(to-from)*e;paintYear(shownYear);if(k<1)tw=requestAnimationFrame(f);else{shownYear=to;paintYear(to)}})(t0);
+}
+function stepHTML(s,i){
+  let h=`<div class="rv"><p class="when">${s.when}</p><h2 id="stepH" tabindex="-1">${s.title}</h2><div class="body rv">`;
+  if(s.txt)h+=s.txt.map(t=>`<p>${t}</p>`).join('');
+  if(s.list)h+='<ul style="margin:0;padding-left:1.2rem;display:grid;gap:.6rem">'+s.list.map(t=>`<li>${t}</li>`).join('')+'</ul>';
+  h+='</div>';
+  if(s.pick){
+    h+=`<div class="pick" style="margin-top:1.4rem" role="group" aria-label="Alege o comunitate">${Object.entries(COMM).map(([k,c])=>`<button data-c="${k}" aria-pressed="${commSel===k}">${c.n}</button>`).join('')}</div><div id="cardBox" aria-live="polite"></div>`;
+  }
+  if(s.q){
+    const k='q'+i;
+    h+=`<div class="q" ${s.pick&&!commSel?'hidden':''} id="qbox"><p class="lab">Ghicește</p><fieldset><legend class="ask">${s.q.ask}</legend>${s.q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${k}" value="${j}"><span>${o[0]}</span></label>`).join('')}</fieldset><div class="fb" aria-live="polite"></div></div>`;
+    h+=`<details><summary>Cum știm?</summary><div class="inn">${s.how.map(t=>`<p>${t}</p>`).join('')}<p class="dis"><b>Istoricii nu sunt de acord în privința:</b> ${s.dis}</p></div></details>`;
+  }
+  if(s.recap){
+    h+=`<div class="body"><p>Compară cei trei regi. Citește fiecare rând de la stânga la dreapta.</p></div>
+    <div class="tablewrap" style="margin-top:1.2rem" tabindex="0" role="region" aria-label="Tabel: Saul, David și Solomon"><table><thead><tr><th scope="col"><span style="position:absolute;left:-999px">Tema</span></th><th scope="col">Saul</th><th scope="col">David</th><th scope="col">Solomon</th></tr></thead><tbody>${RECAP.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>
+    <div class="mem"><b>Ține minte</b>Saul conduce prin loialitate. David face din Ierusalim centrul politic și religios. Solomon construiește o administrație, dar poverile ei duc la împărțirea regatului. Dovezile vin din texte scrise mai târziu și din puține descoperiri sigure.</div>
+    <div style="margin-top:1.6rem"><label for="mine" style="font-weight:700;display:block;margin-bottom:.5rem">Scrie o propoziție (opțional): ce s-a schimbat între Saul și Solomon?</label><textarea id="mine"></textarea></div>`;
+  }
+  h+='</div>';
+  const last=i===STEPS.length-1;
+  h+=`<div class="nav"><button class="btn" id="back" ${i===0?'disabled':''}>← Înapoi</button>${last?'<button class="btn primary" id="again">Începe din nou</button>':'<button class="btn primary" id="next">Înainte →</button>'}</div>`;
+  return h;
+}
+function showCard(k){
+  const c=COMM[k];
+  $('#cardBox').innerHTML=`<div class="card rv" style="margin-top:.8rem"><div><b style="font-family:var(--serif);font-weight:400;font-size:1.25rem">${c.n}</b><div style="color:var(--muted);font-size:.95rem">${c.w}</div></div><dl><dt>Cum trăiau</dt><dd>${c.trai}</dd><dt>Ce îi amenința</dt><dd>${c.pericol}</dd><dt>Cine îi proteja și de ce</dt><dd>${c.protej}</dd></dl></div>`;
+  $('#qbox').hidden=false;
+}
+function go(i,focus){
+  cur=Math.max(0,Math.min(STEPS.length-1,i));
+  const s=STEPS[cur];
+  scene.dataset.ch=s.ch;
+  tweenYear(YEARS[cur]);
+  main.innerHTML=stepHTML(s,cur);
+  $$('.rv > *',main).forEach((el,k)=>el.style.setProperty('--k',k));
+  $$('.body.rv > *',main).forEach((el,k)=>el.style.setProperty('--k',k+2));
+  $('#progTxt').textContent=`Pasul ${cur+1} din ${STEPS.length}`;
+  $('#bar').setAttribute('aria-valuenow',cur+1);$('#barI').style.width=((cur+1)/STEPS.length*100)+'%';
+  if(s.pick&&commSel)showCard(commSel);
+  const a=answered[cur];if(a){const inp=$(`input[name=q${cur}][value="${a.j}"]`);if(inp){inp.checked=true;fb(cur,a.j)}}
+  const m=$('#mine');if(m){m.value=store.get('dr-mine')||'';m.addEventListener('input',()=>store.set('dr-mine',m.value))}
+  if(focus){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});$('#stepH').focus({preventScroll:true})}
+}
+function fb(i,j){
+  const o=STEPS[i].q.o[j];
+  $$('.opt').forEach(l=>l.classList.remove('ok','no'));
+  $(`input[name=q${i}][value="${j}"]`).closest('.opt').classList.add(o[1]?'ok':'no');
+  $('.fb').innerHTML=o[1]?`<span class="g">✓ Corect.</span> ${o[2]}`:`<span class="b">✗ Nu chiar.</span> ${o[2]} Încearcă altă variantă.`;
+}
+function pop(){scene.classList.remove('pop');void scene.offsetWidth;scene.classList.add('pop')}
+main.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='next')go(cur+1,true);
+  else if(t.id==='back')go(cur-1,true);
+  else if(t.id==='again'){go(0,true)}
+  else if(t.dataset.c){commSel=t.dataset.c;$$('.pick button').forEach(b=>b.setAttribute('aria-pressed',b===t));showCard(commSel)}
+});
+main.addEventListener('change',e=>{
+  const t=e.target;if(t.type==='radio'){const j=+t.value;if(!(answered[cur]&&STEPS[cur].q.o[answered[cur].j][1]))answered[cur]={j};fb(cur,j);if(STEPS[cur].q.o[j][1]){scroll(0,scrollY);if(!reduce){window.scrollTo({top:0,behavior:'smooth'})}pop()}}
+});
+if(!reduce){
+  scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect();scene.style.setProperty('--mx',((e.clientX-r.left)/r.width*2-1).toFixed(3))});
+  scene.addEventListener('pointerleave',()=>scene.style.setProperty('--mx',0));
+}
+const sizes=[112.5,125,140,160,185];let si=+store.get('dr-size')||0;
+function setSize(n){si=Math.max(0,Math.min(sizes.length-1,n));document.documentElement.style.fontSize=sizes[si]+'%';store.set('dr-size',si)}
+$('#szUp').onclick=()=>setSize(si+1);$('#szDown').onclick=()=>setSize(si-1);setSize(si);
+paintYear(YEARS[0]);go(0);
+})();
+</script>

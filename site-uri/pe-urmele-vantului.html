@@ -1,0 +1,582 @@
+<title>Pe urmele vântului</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Concept de layout: un singur pas pe ecran, coloană îngustă, o singură culoare de accent. Harta e singurul element larg. */
+:root{
+  --bg:#F8F9F9; --surface:#FFFFFF; --ink:#18242A; --muted:#47585F; --line:#CCD6D9;
+  --accent:#0B5677; --accent-ink:#FFFFFF; --ok:#17673A; --no:#9B2C1F; --focus:#0B5677;
+  --sea:#DCEAEE; --land:#EAE6D8; --coast:#7A7662; --grat:#9DB2B9; --maptext:#18242A; --tord:#8A5200;
+  --r1:#1B5E99; --r2:#006D5B; --r3:#A0242C; --r4:#9A4A06; --r5:#6B3FA0;
+  --font:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1A20; --surface:#15262E; --ink:#E8EFF1; --muted:#A5B8C0; --line:#2C424D;
+  --accent:#7DC3E8; --accent-ink:#06202D; --ok:#6FD39A; --no:#FF9B8B; --focus:#7DC3E8;
+  --sea:#0D2230; --land:#243543; --coast:#60778A; --grat:#2F4857; --maptext:#E8EFF1; --tord:#F2B25B;
+  --r1:#6FB0F0; --r2:#4FD1B8; --r3:#FF8A8A; --r4:#F5B25C; --r5:#C3A0F5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1A20; --surface:#15262E; --ink:#E8EFF1; --muted:#A5B8C0; --line:#2C424D;
+  --accent:#7DC3E8; --accent-ink:#06202D; --ok:#6FD39A; --no:#FF9B8B; --focus:#7DC3E8;
+  --sea:#0D2230; --land:#243543; --coast:#60778A; --grat:#2F4857; --maptext:#E8EFF1; --tord:#F2B25B;
+  --r1:#6FB0F0; --r2:#4FD1B8; --r3:#FF8A8A; --r4:#F5B25C; --r5:#C3A0F5; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:106%}
+body{background:var(--bg);color:var(--ink);font:1rem/1.65 var(--font);margin:0;padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p{margin:0}
+h2{font-size:1.9rem;line-height:1.2;text-wrap:balance}
+h3{font-size:1.2rem;line-height:1.3}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:46rem;margin:0 auto}
+.wrapwide{max-width:62rem;margin:0 auto}
+header{padding-block:1.2rem .6rem}
+.brand{font-weight:700;color:var(--accent);letter-spacing:.02em}
+.prog{height:8px;background:var(--line);border-radius:4px;margin-top:.7rem;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s}
+.stepno{margin-top:.5rem;color:var(--muted);font-size:.95rem}
+main{padding-block:1.6rem 2rem}
+.step{display:grid;gap:1.3rem}
+.lead{font-size:1.15rem;max-width:40rem}
+.grid3{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;display:grid;gap:.5rem;align-content:start;min-width:0}
+.card h3{color:var(--ink)}
+.remember{border-left:5px solid var(--accent);padding:.7rem 1rem;background:var(--surface);border-radius:0 var(--radius) var(--radius) 0}
+.remember b{color:var(--accent)}
+.btn{font:700 1rem/1 var(--font);min-height:48px;min-width:48px;padding:0 1.3rem;border-radius:var(--radius);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:.8rem;margin-top:2.2rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.nav .btn{min-width:8.5rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.mapbox{position:relative;border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--sea)}
+#mapwrap{touch-action:none;cursor:grab;display:block}
+.mapbox svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.mapctl{position:absolute;right:8px;top:8px;display:grid;gap:4px}
+.mapctl .btn{min-width:48px;min-height:48px;padding:0;font-size:1.25rem;background:var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem;color:var(--muted)}
+.legend span{display:inline-flex;gap:.45rem;align-items:center}
+.legend svg{width:38px;height:10px;display:inline-block}
+.yearbig{font:700 2.6rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;min-width:4ch}
+input[type=range]{width:100%;height:48px;accent-color:var(--accent)}
+.chk{display:flex;gap:.7rem;align-items:center;min-height:48px;cursor:pointer}
+.chk input{width:1.25rem;height:1.25rem;accent-color:var(--accent)}
+.cols{display:grid;gap:.7rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gain,.cost{border:1.5px solid var(--line);border-radius:var(--radius);padding:.7rem .9rem;background:var(--bg)}
+.gain{border-left:6px solid var(--ok)}.cost{border-left:6px solid var(--no)}
+.gain b,.cost b{display:block;margin-bottom:.2rem}
+.gain b{color:var(--ok)}.cost b{color:var(--no)}
+.src{color:var(--muted);font-size:.92rem}
+.opts{display:grid;gap:.7rem}
+.opt{all:unset;box-sizing:border-box;display:block;padding:.9rem 1.1rem;border:1.5px solid var(--line);border-radius:var(--radius);background:var(--surface);cursor:pointer;min-height:48px;line-height:1.5}
+.opt:hover{border-color:var(--accent)}
+.opt:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.opt[disabled]{cursor:default}
+.opt.pick{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.result{border-left:5px solid var(--accent);padding:.8rem 1rem;background:var(--surface);border-radius:0 var(--radius) var(--radius) 0;display:grid;gap:.4rem}
+.tag{font-weight:700}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--no)}
+.sort{display:grid;gap:.8rem}
+.sortcard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;display:grid;gap:.6rem}
+.sortcard.right{border-color:var(--ok)}.sortcard.wrong{border-color:var(--no)}
+.sortcard .btn{min-width:7rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem}
+.mk{cursor:pointer}
+.mk circle.d{fill:var(--surface);stroke:var(--accent);stroke-width:3.5}
+.mk.sel circle.d{fill:var(--accent)}
+.mk circle.h{fill:transparent}
+.mk:focus-visible circle.h{stroke:var(--focus);stroke-width:3}
+.mk text{font:700 15px var(--font);fill:var(--maptext);paint-order:stroke;stroke:var(--sea);stroke-width:5px;stroke-linejoin:round}
+.wind{stroke:var(--coast);fill:none;stroke-width:1.6;stroke-linecap:round;animation:wf 2.8s ease-in-out infinite}
+@keyframes wf{0%{opacity:.15;transform:translateX(-7px)}50%{opacity:.95}100%{opacity:.15;transform:translateX(7px)}}
+.ship{pointer-events:none}
+.ship .bob{animation:bob 1.8s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-2px) rotate(-4deg)}to{transform:translateY(2px) rotate(4deg)}}
+.full{border:1.5px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.full summary{min-height:48px;padding:.7rem 1rem;cursor:pointer;font-weight:700;display:flex;align-items:center}
+.full ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.5rem}
+.full .note2{padding:0 1rem 1rem;color:var(--muted)}
+.rip{fill:none;stroke:var(--accent);stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:rip 2s ease-out infinite;pointer-events:none}
+@keyframes rip{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(3)}}
+.sea{animation:seaS 14s ease-in-out infinite alternate}
+@keyframes seaS{from{opacity:.55}to{opacity:.9}}
+.step:not([hidden]){animation:stepIn .55s cubic-bezier(.2,.8,.3,1) backwards}
+.step:not([hidden]) > *,.step:not([hidden]) .cards > *{animation:stepIn .6s cubic-bezier(.2,.8,.3,1) backwards}
+.step:not([hidden]) > *:nth-child(2){animation-delay:.12s}.step:not([hidden]) > *:nth-child(3){animation-delay:.24s}.step:not([hidden]) > *:nth-child(4){animation-delay:.36s}
+@keyframes stepIn{from{opacity:0;transform:translateY(16px)}}
+
+.wind.west{stroke-dasharray:5 3}
+.gl{stroke:var(--grat);stroke-width:.6;fill:none;opacity:.5}
+.gt{font:400 10px var(--font);fill:var(--muted)}
+.landp{fill:var(--land);stroke:var(--coast);stroke-width:1.2;stroke-linejoin:round}
+.waterp{fill:var(--sea);stroke:var(--coast);stroke-width:1}
+.route{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route.r1{stroke:var(--r1);stroke-width:2.6}
+.route.r2{stroke:var(--r2);stroke-width:2.8;stroke-dasharray:9 5}
+.route.r3{stroke:var(--r3);stroke-width:4}
+.route.r4{stroke:var(--r4);stroke-width:3.4;stroke-dasharray:1 6}
+.route.r5{stroke:var(--r5);stroke-width:2.8;stroke-dasharray:12 4 2 4}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){h2{font-size:1.55rem}html{font-size:100%}.yearbig{font-size:2.2rem}}
+</style>
+
+<div class="wrapwide">
+<header>
+  <div class="wrap">
+    <div class="brand">Pe urmele vântului · clasa a XI-a</div>
+    <div class="prog" role="progressbar" aria-label="Progres" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" id="progBar"><i id="progFill"></i></div>
+    <p class="stepno" id="stepNo" aria-live="polite"></p>
+  </div>
+</header>
+<main id="main">
+
+<!-- PASUL 1 -->
+<section class="step wrap" data-step="1" aria-labelledby="h1s">
+  <h2 id="h1s" tabindex="-1">De ce Portugalia?</h2>
+  <p class="lead">Între 1415 și 1515, o țară mică din vestul Europei a deschis drumul pe mare spre Africa, India și Brazilia. Iată trei motive.</p>
+  <div class="grid3">
+    <div class="card"><h3>1. Poziția</h3><p>Portugalia are coastă la Atlantic și vecini puțini. Marinarii ei cunoșteau bine vântul și curenții oceanului.</p></div>
+    <div class="card"><h3>2. Regele și negustorii</h3><p>Regele, Ordinul lui Hristos și negustorii bogați au plătit expedițiile. Fiecare spera să câștige din ele.</p></div>
+    <div class="card"><h3>3. Aur, mirodenii, aliați</h3><p>Portughezii voiau aur african, un drum spre mirodenii fără intermediari și aliați creștini împotriva statelor musulmane.</p></div>
+  </div>
+  <div class="remember"><b>Un mit.</b> Prințul Henric, numit mai târziu „Navigatorul”, nu a condus o „școală de la Sagres”. El a organizat și a finanțat expediții și nu a navigat niciodată dincolo de Maroc. Porecla s-a răspândit abia în secolul al XIX-lea.</div>
+</section>
+
+<!-- PASUL 2 -->
+<section class="step wrapwide" data-step="2" aria-labelledby="h2s" hidden>
+  <div class="wrap" style="display:grid;gap:1rem">
+    <h2 id="h2s" tabindex="-1">Harta călătoriilor</h2>
+    <p class="lead">Mută cursorul sau apasă „Redă”. Apoi alege un punct de pe hartă și citește ce s-a câștigat și ce a costat.</p>
+  </div>
+  <div style="display:grid;gap:1rem">
+    <div class="mapbox">
+      <div id="mapwrap" tabindex="0" role="group" aria-label="Harta călătoriilor portugheze. Săgețile mută harta, plus și minus măresc sau micșorează. Toate punctele sunt descrise și în cardul de sub hartă.">
+        <svg id="map" viewBox="0 0 1120 630" role="img" aria-label="Hartă simplificată de la Atlantic până în India cu călătoriile până în anul ales"></svg>
+      </div>
+      <div class="mapctl" role="group" aria-label="Controale hartă">
+        <button class="btn" id="zIn" aria-label="Mărește">+</button>
+        <button class="btn" id="zOut" aria-label="Micșorează">−</button>
+        <button class="btn" id="zReset" aria-label="Resetează harta" style="font-size:.85rem">Reset</button>
+      </div>
+    </div>
+    <div class="legend" aria-label="Legenda traseelor">
+      <span><svg viewBox="0 0 38 10"><line x1="0" y1="5" x2="38" y2="5" class="route r1"/></svg> Căpitanii lui Henric, 1415–1460</span>
+      <span><svg viewBox="0 0 38 10"><line x1="0" y1="5" x2="38" y2="5" class="route r2"/></svg> Spre Capul Bunei Speranțe, 1471–1488</span>
+      <span><svg viewBox="0 0 38 10"><line x1="0" y1="5" x2="38" y2="5" class="route r3"/></svg> Gama spre India, 1497–1498</span>
+      <span><svg viewBox="0 0 38 10"><line x1="0" y1="5" x2="38" y2="5" class="route r4"/></svg> Cabral, 1500</span>
+      <span><svg viewBox="0 0 38 10"><line x1="0" y1="5" x2="38" y2="5" class="route r5"/></svg> Almeida și Albuquerque, 1509–1515</span>
+    </div>
+    <div class="wrap" style="display:grid;gap:1rem;width:100%">
+      <div>
+        <div class="yearbig" id="yearOut" aria-hidden="true">1488</div>
+        <label for="year" class="vh">Anul de pe hartă</label>
+        <input type="range" id="year" min="1415" max="1515" step="1" value="1488" aria-valuetext="1488">
+        <div class="row">
+          <button class="btn primary" id="play" aria-pressed="false">▶ Redă</button>
+          <button class="btn" id="next">Evenimentul următor ▶</button>
+          <label class="chk"><input type="checkbox" id="lyWind"> Arată vânturile</label>
+        </div>
+      </div>
+      <article class="card" id="stopCard" aria-live="polite"></article>
+      <details class="full"><summary>Drumul complet, pe scurt</summary>
+        <ol>
+          <li><b>1415–1460:</b> Ceuta, Madeira, Capul Bojador și coasta Africii de Vest, până în Guineea.</li>
+          <li><b>1471–1488:</b> Golful Guineei, Elmina și Capul Bunei Speranțe, ocolit de Bartolomeu Dias.</li>
+          <li><b>1497–1498:</b> Vasco da Gama ocolește Africa, ajunge la Malindi, apoi traversează Oceanul Indian până la Calicut, în India.</li>
+          <li><b>1500:</b> Cabral, în drum spre India, ajunge pe coasta Braziliei.</li>
+          <li><b>1509–1510:</b> Bătălia de la Diu, apoi Goa, capitala Indiei portugheze.</li>
+          <li><b>1511:</b> Malacca, poarta spre Asia de Sud-Est și spre insulele mirodeniilor.</li>
+          <li><b>1515:</b> Ormuz, la intrarea în Golful Persic.</li>
+        </ol>
+        <p class="note2">Mai târziu, portughezii ajung și în China și în Japonia (1543). Aceste locuri sunt în afara hărții de aici.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- PASUL 3 -->
+<section class="step wrap" data-step="3" aria-labelledby="h3s" hidden>
+  <h2 id="h3s" tabindex="-1">Cum au navigat</h2>
+  <p class="lead">Un drum de luni de zile pe ocean a fost posibil datorită a trei lucruri.</p>
+  <div class="grid3">
+    <div class="card"><h3>1. Vântul</h3>
+      <p>În Golful Guineei vântul e slab și curenții merg împotrivă. Căpitanii au învățat să meargă larg în Atlantic, spre sud-vest, apoi să se întoarcă spre est cu vânturile de vest. Se numește <b>volta do mar</b> („întoarcerea de la mare”).</p>
+      <button class="btn" id="seeWind" style="margin-top:.4rem">Vezi vânturile pe hartă</button></div>
+    <div class="card"><h3>2. Astrolabul</h3>
+      <p>La sud de ecuator nu se mai vede Steaua Polară. Navigatorii măsurau înălțimea Soarelui la amiază și o corectau cu tabele. Tabelele au fost făcute de <b>Abraham Zacuto</b>, un astronom evreu care a fugit din Spania în 1492. Elevul lui, José Vizinho, a testat metoda pe coasta Guineei în 1485.</p></div>
+    <div class="card"><h3>3. Caravela</h3>
+      <p>O navă ușoară, cu pânze triunghiulare. Poate naviga bine și când vântul bate din față. Pentru drumul spre India se foloseau și nave mari, cu tunuri, numite carace.</p></div>
+  </div>
+  <div class="remember"><b>Legătura cu istoria evreilor.</b> În decembrie 1496 regele Manuel I a hotărât alungarea evreilor din Portugalia. În 1497 mulți au fost botezați cu forța, ca să rămână în regat. Zacuto a plecat din Portugalia în 1497. Urmașii celor botezați au fost numiți „creștini-noi” și au fost priviți cu suspiciune generații la rând. În aprilie 1506, o mulțime a ucis mii dintre ei la Lisabona.</div>
+</section>
+
+<!-- PASUL 4 -->
+<section class="step wrap" data-step="4" aria-labelledby="h4s" hidden>
+  <h2 id="h4s" tabindex="-1">Provocarea căpitanului</h2>
+  <p class="lead">Ești căpitanul flotei din 1497, care pornește spre India. Ia cinci decizii. O alegere „greșită” nu înseamnă sfârșitul jocului. Vezi ce a costat și ce s-a întâmplat în realitate.</p>
+  <div class="card" id="chalBox" aria-live="polite"></div>
+</section>
+
+<!-- PASUL 5 -->
+<section class="step wrap" data-step="5" aria-labelledby="h5s" hidden>
+  <h2 id="h5s" tabindex="-1">Câștig sau cost?</h2>
+  <p class="lead">Pentru fiecare fapt, alege: câștig, cost sau amândouă. Întreabă-te mereu: câștig sau cost pentru cine?</p>
+  <div class="sort" id="sort"></div>
+  <div class="remember" id="histNote" hidden></div>
+</section>
+
+<!-- PASUL 6 -->
+<section class="step wrap" data-step="6" aria-labelledby="h6s" hidden>
+  <h2 id="h6s" tabindex="-1">Cine povestește?</h2>
+  <p class="lead">Aceeași istorie arată diferit după cine o spune. Alege un punct de vedere.</p>
+  <div class="tabs" role="group" aria-label="Alege un punct de vedere" id="viewTabs"></div>
+  <article class="card" id="viewCard" aria-live="polite"></article>
+  <p class="src">Ai terminat toți pașii. Te poți întoarce oricând la oricare dintre ei.</p>
+</section>
+
+<div class="wrap">
+  <nav class="nav" aria-label="Navigare între pași">
+    <button class="btn" id="back">← Înapoi</button>
+    <button class="btn primary" id="fwd">Înainte →</button>
+  </nav>
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W=1120,H=630,LON0=-50,LAT0=50,K=7;
+const P=(lo,la)=>[(lo-LON0)*K,(LAT0-la)*K];
+
+/* ---------- geography (simplified outlines, lon/lat) ---------- */
+const AFRICA=[[-5.9,35.8],[-2.9,35.3],[-0.6,35.7],[3.0,36.8],[10.2,37.0],[11.0,37.1],[10.0,33.9],[15.0,32.3],[19.0,30.3],[20.1,32.1],[23.0,32.8],[25.0,31.6],[29.9,31.2],[32.3,31.3],[34.4,31.5],[34.9,29.5],[34.3,27.8],[32.6,29.9],[33.6,27.2],[35.5,23.0],[37.2,19.6],[39.5,15.6],[43.1,12.7],[43.1,11.6],[45.0,10.4],[48.0,11.2],[51.1,11.8],[51.0,10.4],[49.3,6.5],[48.0,4.5],[45.3,2.0],[42.5,-0.4],[40.9,-2.3],[39.7,-4.0],[39.3,-6.8],[40.2,-10.3],[40.5,-15.5],[37.0,-18.0],[34.9,-19.8],[35.5,-23.9],[32.6,-26.0],[31.0,-29.9],[27.9,-33.0],[25.6,-34.0],[20.0,-34.8],[18.5,-34.4],[17.9,-33.0],[16.5,-28.6],[14.5,-22.9],[12.0,-18.3],[12.1,-15.2],[13.4,-12.6],[13.2,-8.8],[12.3,-6.0],[11.8,-4.8],[8.7,-0.6],[9.4,0.4],[9.7,4.0],[6.0,4.3],[3.4,6.4],[-0.2,5.6],[-2.1,4.7],[-7.7,4.4],[-10.8,6.3],[-13.2,8.5],[-15.6,11.9],[-17.5,14.7],[-17.1,20.8],[-14.5,26.1],[-12.9,27.9],[-9.6,30.4],[-7.6,33.6],[-6.8,34.0],[-6.1,35.2]];
+const EURASIA=[[125,60],[125,21],[111,21.4],[108,21.5],[106.7,20.8],[105.8,19],[108.2,16],[109.3,12.2],[106.8,10.4],[106.5,9.5],[105,8.6],[104.8,10],[103.5,10.6],[102.5,12.2],[100.5,13.4],[99.9,10],[100.4,7],[102.3,6.2],[103.4,4],[103.5,2.5],[104.2,1.4],[103.4,1.3],[102.2,2.2],[100.3,5.4],[99.8,6.8],[98.3,8.0],[98.5,10.5],[98.2,13.5],[97.6,16.5],[96.2,16.6],[94.3,16.2],[94.5,18],[92.3,20.8],[91.8,22.3],[89.5,21.8],[87.0,21.5],[86.7,20],[85,19.5],[83.3,17.7],[80.3,13],[79.9,10.5],[78.2,8.8],[77.5,8.1],[76.2,9.9],[75.8,11.3],[74.8,12.9],[73.8,15.4],[72.8,19],[72.8,20.4],[72.2,21.6],[70.7,20.9],[69.0,22.3],[67.0,24.8],[66.4,25.4],[62,25.1],[60.6,25.3],[57.8,25.6],[56.3,27.2],[54.5,26.5],[50.8,28.9],[48.7,30.2],[48.0,29.5],[49.5,27.2],[50.2,26.2],[51.2,26.1],[51.6,25.2],[51.3,24.5],[52.5,24.2],[54.5,24.4],[55.3,25.3],[56.1,26.0],[56.4,24.9],[58.6,23.6],[59.8,22.5],[58.0,19.8],[55.5,17.5],[52.2,16.0],[49,14.5],[45.0,12.8],[43.4,12.7],[42.7,14.8],[42.6,16.4],[41.0,19.5],[39.2,21.5],[37.2,24.5],[35.6,27.5],[34.9,29.5],[34.4,31.5],[35.0,33.0],[35.9,35.0],[36.2,36.6],[34.6,36.7],[32.5,36.1],[30.5,36.3],[29,36.6],[27.4,37.0],[26.4,38.4],[26.7,39.5],[26.2,40.2],[26.2,40.8],[25.0,40.9],[23.9,40.3],[22.9,40.5],[22.7,39.0],[24.0,38.0],[23.1,36.4],[22.0,36.6],[21.7,37.6],[21.1,38.5],[20.3,39.6],[19.5,41.8],[18.5,42.5],[16.0,43.5],[14.5,45.2],[13.7,45.7],[12.3,45.4],[12.5,44.2],[13.6,43.6],[15.0,42.1],[16.9,41.1],[18.5,40.1],[17.2,40.4],[16.5,39.2],[16.0,37.9],[15.8,38.7],[15.6,40.0],[14.2,40.8],[12.2,41.7],[10.3,43.2],[8.9,44.4],[7.5,43.8],[5.4,43.3],[3.2,43.1],[3.2,41.9],[2.2,41.4],[0.8,40.8],[-0.3,39.5],[0.2,38.8],[-0.9,37.6],[-2.0,36.8],[-4.4,36.7],[-5.3,36.1],[-6.3,36.5],[-6.9,37.2],[-7.4,37.2],[-8.9,37.0],[-8.8,38.4],[-9.5,38.7],[-9.1,39.5],[-8.8,40.5],[-8.7,41.7],[-9.2,42.8],[-8.5,43.5],[-7.9,43.8],[-5.5,43.6],[-3.8,43.5],[-1.5,43.5],[-1.2,45.5],[-1.2,46.2],[-2.5,47.2],[-4.5,47.9],[-4.7,48.5],[-3.0,48.8],[-1.6,48.6],[-1.6,49.7],[-1.6,60]];
+const BRAZIL=[[-50,-1],[-44,-2.5],[-38,-3.7],[-35.2,-5.5],[-34.9,-8.1],[-35.7,-9.7],[-38.5,-13],[-39.1,-16.4],[-40.3,-20.3],[-42,-23],[-43.2,-23.1],[-48.5,-26],[-50,-28],[-55,-28],[-55,-1]];
+const ISLANDS=[
+ [[12.5,38.0],[15.6,38.2],[15.1,36.7],[12.5,37.6]],
+ [[8.2,41.0],[9.7,41.0],[9.6,39.2],[8.5,38.9]],
+ [[23.5,35.3],[26.3,35.3],[26.1,35.0],[23.6,35.1]],
+ [[32.3,35.0],[34.5,35.6],[34.0,34.9],[32.6,34.6]],
+ [[49.3,-12.0],[50.4,-15.5],[49.5,-17.0],[48.5,-21.0],[47.3,-25.0],[45.2,-25.4],[43.7,-23.0],[44.4,-19.5],[44.0,-17.0],[46.0,-15.8],[48.0,-13.5]],
+ [[79.8,9.8],[81.8,7.5],[81.3,6.2],[80.0,6.0],[79.8,7.5]],
+ [[95.3,5.6],[98.5,3.8],[100.4,2.0],[103.3,-0.5],[104.5,-2.5],[106.0,-3.2],[105.8,-5.8],[104.0,-5.5],[101.5,-3.5],[99.5,-1.0],[98.3,1.0],[96.0,3.5]],
+ [[105.2,-6.8],[110,-6.9],[114.5,-7.8],[114.0,-8.7],[108,-7.8],[106,-7.4]],
+ [[-17.2,32.8],[-16.7,32.9],[-16.7,32.6],[-17.1,32.6]],
+ [[-16.5,28.4],[-15.4,28.2],[-15.4,27.8],[-16.0,27.9]],
+ [[-28.9,38.6],[-27.1,38.8],[-27.2,38.5]],[[-25.7,37.8],[-25.1,37.9],[-25.2,37.7]],
+ [[-25.3,17.2],[-24.4,17.1],[-24.5,16.6]],[[-24.0,15.2],[-22.8,16.7],[-22.9,15.0]],
+ [[6.4,0.4],[6.8,0.4],[6.7,0.0]]
+];
+const BLACK=[[28.0,41.2],[31.0,41.1],[35.0,42.0],[38.0,41.0],[41.5,41.5],[41.5,42.5],[40,43.5],[37.5,44.8],[36,45.3],[33,44.5],[33.5,46],[31,46.5],[30,45.5],[28.8,44.3]];
+const CASPIAN=[[47.5,45.2],[49.5,46.6],[53,45.5],[51,43],[53,40.5],[53.8,37.3],[50.5,37.2],[49,38.6],[49,40.5],[47.5,42.5]];
+
+function chaikin(pts,closed,n){
+  for(let it=0;it<n;it++){const out=[];const len=pts.length;
+    for(let i=0;i<(closed?len:len-1);i++){const a=pts[i],b=pts[(i+1)%len];
+      out.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}
+    pts=out;}
+  return pts;
+}
+function pathOf(ll,smooth=1){
+  let pts=ll.map(p=>P(p[0],p[1]));
+  if(smooth)pts=chaikin(pts,true,smooth);
+  return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+}
+function inPoly(lo,la,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>la)!==(yj>la))&&(lo<(xj-xi)*(la-yi)/(yj-yi)+xi))c=!c}return c}
+const isLand=(lo,la)=>{
+  if(inPoly(lo,la,BLACK)||inPoly(lo,la,CASPIAN))return false;
+  return inPoly(lo,la,AFRICA)||inPoly(lo,la,EURASIA)||inPoly(lo,la,BRAZIL)||ISLANDS.some(p=>inPoly(lo,la,p));
+};
+
+
+
+/* ---------- date ---------- */
+const STOPS=[
+ {id:'ceuta',y:1415,n:'Ceuta',lo:-5.3,la:35.9,what:'Regele Ioan I cucerește Ceuta, un oraș musulman bogat din strâmtoarea Gibraltar. E prima cucerire portugheză peste mări.',gain:'O poziție în Maroc, prestigiu de cruciat și informații despre drumul aurului prin Sahara.',cost:'Orașul e luat cu forța, iar locuitorii sunt alungați. Păstrarea lui costă mult, iar caravanele merg curând spre alte porturi.',src:'Zurara, Cronica cuceririi Ceutei (aprox. 1450)'},
+ {id:'madeira',y:1419,n:'Madeira',lo:-16.9,la:32.7,what:'În jurul anului 1420, portughezii încep să colonizeze Madeira, o insulă nelocuită. Mai întâi cultivă grâu, apoi zahăr.',gain:'Cereale, lemn și, mai târziu, zahăr pentru Europa.',cost:'Pădurile sunt arse pentru a face loc câmpurilor. Plantațiile de zahăr au folosit mai târziu muncă înrobită, un model repetat în tot Atlanticul.',src:'Relatările lui Cadamosto (anii 1450)'},
+ {id:'bojador',y:1434,n:'Capul Bojador',lo:-14.5,la:26.1,what:'Gil Eanes trece de Capul Bojador în 1434. Căpitanii de dinainte se întorseseră din cauza bancurilor de nisip și a curenților puternici.',gain:'Coasta africană de dincolo de cap devine accesibilă pe mare.',cost:'După 1441, corăbiile portugheze încep să captureze oameni de pe coastă.',src:'Zurara, Cronica descoperirii și cuceririi Guineei (aprox. 1453)'},
+ {id:'lagos',y:1444,n:'Lagos',lo:-8.7,la:37.1,what:'Primul grup mare de captivi din Africa de Vest ajunge la Lagos, în Portugalia, și e vândut în public. Cronicarul Zurara descrie vânzarea și numără 235 de oameni.',gain:'Coroana ia a cincea parte din captivi, iar călătoriile încep să se plătească singure.',cost:'Familiile sunt despărțite pe chei, iar Zurara însuși notează durerea lor. Începe comerțul portughez cu oameni înrobiți pe Atlantic.',src:'Zurara, Cronica descoperirii și cuceririi Guineei (aprox. 1453)'},
+ {id:'elmina',y:1482,n:'Elmina',lo:-1.35,la:5.1,what:'Fortul São Jorge da Mina e construit pe Coasta de Aur, cu acordul conducătorului local.',gain:'Aurul din Africa de Vest ajunge la Lisabona și plătește noi expediții.',cost:'Elmina devine un loc unde sunt ținuți captivi înainte de vânzare. Conducătorii locali trebuie să trăiască lângă o prezență armată permanentă.',src:'João de Barros, Décadas da Ásia (1552)'},
+ {id:'cape',y:1488,n:'Capul Bunei Speranțe',lo:18.5,la:-34.4,what:'Bartolomeu Dias ocolește vârful de sud al Africii și ajunge la Mossel Bay. Echipajul cere să se întoarcă. Regele Ioan al II-lea schimbă numele „Capul Furtunilor” în Capul Bunei Speranțe.',gain:'Dovada că Atlanticul și Oceanul Indian sunt legate pe mare.',cost:'Echipaje epuizate și provizii puține. Dias nu a lăsat un jurnal păstrat, așa că știm drumul doar din cronici mai târzii.',src:'Cronici portugheze mai târzii. Nu s-a păstrat un jurnal al lui Dias.'},
+ {id:'lisbon',y:1497,n:'Lisabona',lo:-9.2,la:38.7,what:'Regele Manuel I hotărăște în decembrie 1496 alungarea evreilor, apoi ordonă în 1497 botezul forțat, ca să-i păstreze în regat. Abraham Zacuto, ale cărui tabele ajutau navigatorii, pleacă din Portugalia.',gain:'Coroana păstrează în regat meseriile și averea comunității, cel puțin pe hârtie.',cost:'Mii de oameni sunt botezați cu forța. Urmașii lor, „creștinii-noi”, sunt priviți cu suspiciune generații la rând. În aprilie 1506, o mulțime ucide mii dintre ei la Lisabona.',src:'Decretele din 1496–1497; Samuel Usque, Consolare pentru suferințele lui Israel (1553)'},
+ {id:'calicut',y:1498,n:'Calicut',lo:75.8,la:11.3,what:'Vasco da Gama ajunge la Calicut pe 20 mai 1498, condus peste Oceanul Indian de un pilot din Malindi. Zamorinul, conducătorul orașului, nu e impresionat de daruri.',gain:'O rută pe mare spre piețele de mirodenii. Încărcătura se vinde de multe ori mai scump decât a costat călătoria.',cost:'Circa doi din trei oameni nu se mai întorc. În 1502, într-o călătorie ulterioară, Gama arde o navă cu pelerini musulmani și ucide sute de oameni.',src:'Roteiro primei călătorii (atribuit lui Álvaro Velho)'},
+ {id:'brazil',y:1500,n:'Brazilia',lo:-39.1,la:-16.4,what:'Pedro Álvares Cabral, pornit spre India, ajunge pe coasta Braziliei și o revendică pentru Portugalia. Teritoriul e la est de linia din Tratatul de la Tordesillas (1494).',gain:'Pământ nou și lemn-de-Brazilia, o vopsea roșie.',cost:'Popoarele indigene își pierd pământul și viețile. Mai târziu, plantațiile de zahăr folosesc africani înrobiți.',src:'Scrisoarea lui Pero Vaz de Caminha către regele Manuel (1500)'},
+ {id:'diu',y:1509,n:'Diu',lo:70.9,la:20.6,what:'În februarie 1509, flota viceregelui Francisco de Almeida învinge lângă Diu o flotă unită a Egiptului mameluc, a Gujaratului și a Calicutului. Portughezii rămân singura forță navală puternică din Oceanul Indian de vest.',gain:'Controlul drumurilor pe mare dintre India, Golful Persic și Marea Roșie.',cost:'Negustorii din Oceanul Indian, care navigau liber de secole, trebuie de acum să cumpere permise portugheze („cartaz”). Cine navighează fără ele riscă să-și piardă nava.',src:'Cronica lui Gaspar Correia, „Lendas da Índia”'},
+ {id:'goa',y:1510,n:'Goa',lo:73.8,la:15.4,what:'Afonso de Albuquerque ia Goa de la Sultanatul Bijapur. Orașul devine capitala Indiei portugheze („Estado da Índia”).',gain:'O bază navală și comercială permanentă în Asia. Goa rămâne portugheză până în 1961.',cost:'Mulți locuitori musulmani sunt uciși la asalt. Mai târziu, Inchiziția din Goa (din 1560) persecută convertiții și pe cei de alte religii.',src:'Comentariile lui Afonso de Albuquerque (1557)'},
+ {id:'malacca',y:1511,n:'Malacca',lo:102.0,la:2.3,what:'Albuquerque cucerește Malacca, un mare port al Asiei de Sud-Est, prin care treceau mirodeniile din insulele din est. Sultanul Mahmud fuge spre sud.',gain:'Control asupra strâmtorii prin care trece comerțul dintre India și China. De aici portughezii ajung spre insulele Moluce, „insulele mirodeniilor”.',cost:'Orașul este jefuit, iar mulți negustori își mută afacerile în alte porturi. Portughezii construiesc fortăreața „A Famosa” cu pietre luate de la moschei și morminte.',src:'Comentariile lui Afonso de Albuquerque (1557)'},
+ {id:'hormuz',y:1515,n:'Ormuz, în Golful Persic',lo:56.5,la:26.6,what:'Albuquerque ia insula Ormuz, care păzește intrarea în Golful Persic. După o încercare nereușită în 1507–1508, de data aceasta rămâne. Regele de Ormuz devine vasal al regelui Portugaliei și plătește tribut.',gain:'Controlul asupra comerțului din Golf: perle, cai pentru India, mătase și mirodenii spre Persia. Cu Goa, Malacca și Ormuz, Portugalia are trei puncte-cheie ale comerțului din Asia.',cost:'Ormuz trebuie să plătească tribut, iar vamă trebuie plătită și de negustorii care treceau prin Golf. Albuquerque moare în drum spre Goa, în decembrie 1515.',src:'Comentariile lui Afonso de Albuquerque (1557)'}
+];
+const SB=Object.fromEntries(STOPS.map(s=>[s.id,s]));
+const L=[-9.2,38.7];
+const LG=[-8.7,37.05];
+const rv=(...ls)=>[].concat(...ls.map(p=>p.slice().reverse()));
+const A1=[L,[-9.0,37.0],[-7,36.2],[-5.3,35.95]];
+const A2=[L,[-16.9,32.7]];
+const A3=[[-16.9,32.7],[-16.0,28.5],[-14.9,26.1]];
+const A4=[[-14.9,26.1],[-17.5,20.5],[-18.5,14.7]];
+const A5=[[-18.5,14.7],[-17.5,20.5],[-15.2,26.1],[-16,28.5],[-9.2,36.7],LG];
+const A6=[LG,[-9.2,36.7],[-16,28.5],[-15.2,26.1],[-17.5,20.5],[-18.5,14.7],[-15.5,9.5],[-13.2,8.5]];
+const B1=[[-13.2,8.5],[-7.7,3.6],[-1.4,4.75]];
+const B2=[[-1.4,4.75],[3.4,5.2],[7,3.3],[7.5,-1.5],[11.2,-6.2],[11.5,-8.8],[11.5,-21.8]];
+const B3=[[11.5,-21.8],[13.2,-26.6],[15,-32.5],[18.4,-35.0]];
+const B4=[[18.4,-35.0],[20.5,-35.9],[23,-35],[27.1,-33.8]];
+const G=[L,[-14,31],[-18,26],[-22,19],[-24,15],[-26,8],[-26,0],[-24,-10],[-18,-22],[-8,-31],[5,-35],[16,-33.5],[18,-35.3],[22.1,-34.4],[27,-33.9],[32.5,-30.5],[36,-23],[39.5,-18.5],[42,-15],[42,-10],[41,-3.2],[45,1],[55,5],[65,8.5],[75.2,11.3]];
+const BR=[L,[-18,26],[-24,15],[-30,2],[-33,-8],[-37,-13],[-38.4,-16.4]];
+const DIU=[[75.2,11.3],[73,15],[71.6,18.5],[70.9,20.5]];
+const GOA=[[75.2,11.3],[73.2,15.4]];
+const MAL=[[73.2,15.4],[72.5,11],[75,7],[80,5],[88,6],[94,7],[97.5,6.2],[99.5,4.4],[101,3],[101.9,2.3]];
+const HOR=[[73.2,15.4],[70,18.5],[65,21.5],[60.5,24],[58,25.6],[56.5,26.6],[54.5,26],[52.5,26.4]];
+/* un singur ceas: t = an cu zecimale. Fiecare etapă are t0–t1; corabia, linia de pe hartă și opririle derivă toate din t.
+   Etapele fără cls sunt întoarceri (nu se desenează). Sosirea (t1) = momentul în care apare oprirea. */
+const LEGS=[
+ {t0:1415.0,t1:1415.5,cls:'r1',pts:A1},
+ {t0:1415.6,t1:1416.4,pts:rv(A1)},
+ {t0:1419.0,t1:1419.6,cls:'r1',pts:A2},
+ {t0:1420.0,t1:1434.5,cls:'r1',pts:A3},
+ {t0:1435.0,t1:1443.6,cls:'r1',pts:A4},
+ {t0:1443.6,t1:1444.5,pts:A5},
+ {t0:1445.0,t1:1460.9,cls:'r1',pts:A6},
+ {t0:1471.0,t1:1482.4,cls:'r2',pts:B1},
+ {t0:1483.0,t1:1486.9,cls:'r2',pts:B2},
+ {t0:1487.0,t1:1488.0,cls:'r2',pts:B3},
+ {t0:1488.0,t1:1488.5,cls:'r2',pts:B4},
+ {t0:1488.6,t1:1489.6,pts:rv(B4,B3,B2,B1,A6).concat([L])},
+ {t0:1497.5,t1:1498.4,cls:'r3',pts:G},
+ {t0:1498.6,t1:1499.7,pts:rv(G)},
+ {t0:1500.1,t1:1500.7,cls:'r4',pts:BR},
+ {t0:1500.8,t1:1501.6,pts:rv(BR)},
+ {t0:1505.3,t1:1506.5,pts:G},
+ {t0:1509.0,t1:1509.3,cls:'r5',pts:DIU},
+ {t0:1509.4,t1:1509.9,pts:rv(DIU)},
+ {t0:1510.0,t1:1510.3,cls:'r4',pts:GOA},
+ {t0:1511.0,t1:1511.6,cls:'r5',pts:MAL},
+ {t0:1511.7,t1:1512.4,pts:rv(MAL)},
+ {t0:1515.0,t1:1515.5,cls:'r5',pts:HOR}
+];
+const ARR={ceuta:1415.5,madeira:1419.6,bojador:1434.5,lagos:1444.5,elmina:1482.4,cape:1488.0,lisbon:1497.0,calicut:1498.4,brazil:1500.7,diu:1509.3,goa:1510.3,malacca:1511.6,hormuz:1515.5};
+STOPS.forEach(s=>s.arr=ARR[s.id]);
+const DEC=[
+ {t:'Iulie 1497, lângă insulele Capului Verde. Înaintea ta e Golful Guineei, cu vânt slab și curenți contrari. Ce curs alegi?',h:1,
+  o:[['Merg pe lângă coastă, ca înaintea mea.','Intri în zone cu vânt slab și curenți contrari și înaintezi foarte încet. Piloții lui Gama cunoșteau drumul lui Dias și au ales altfel.','Pierzi multe săptămâni.'],
+     ['Merg larg în Atlantic, spre sud-vest (volta do mar).','Aproape trei luni fără să vezi uscat, una dintre cele mai lungi traversări pe mare deschisă ale vremii. Hrana și sănătatea echipajului suferă, dar vânturile de vest te duc spre Capul Bunei Speranțe. Asta a făcut Gama.','Pierzi provizii și puterile echipajului, dar câștigi timp.']]},
+ {t:'La sud de ecuator nu se mai vede Steaua Polară. Cum afli unde ești (latitudinea)?',h:1,
+  o:[['Aștept și o caut pe cer.','Fără o măsurătoare sigură pierzi săptămâni căutând capul.','Pierzi timp și provizii.'],
+     ['Măsor înălțimea Soarelui la amiază cu astrolabul și folosesc tabelele.','Afli latitudinea cu o eroare de 1–2 grade pe vreme bună. Tabelele erau ale lui Zacuto, iar José Vizinho a testat metoda în Guineea, în 1485. Longitudinea rămâne necunoscută.','Nu pierzi nimic.']]},
+ {t:'Pe coasta Africii de Est unii conducători sunt ostili. Conducătorul din Malindi, rivalul orașului Mombasa, îți oferă prietenie și un pilot care cunoaște musonii. Ce faci?',h:1,
+  o:[['Iau piloți cu forța.','Piloții luați cu forța fug sau conduc prost, iar vestea violenței ajunge înaintea ta pe coastă.','Pierzi timp, provizii și încredere.'],
+     ['Fac o înțelegere cu Malindi și primesc pilotul.','Malindi dă hrană și un pilot, iar conducătorul speră într-un aliat împotriva Mombasei. În Asia, portughezii au depins mereu de astfel de aliați locali.','Câștigi provizii și un ghid.']]},
+ {t:'Malindi, aprilie 1498. Când traversezi Marea Arabiei spre India?',h:0,
+  o:[['Acum, în aprilie, cu musonul de sud-vest din spate.','Gama a plecat din Malindi pe 24 aprilie 1498 și a zărit India după circa 23 de zile.','Traversare rapidă, cu provizii puține consumate.'],
+     ['Aștept decembrie și plec cu musonul de nord-est.','Iarna musonul bate spre Africa. Ai aștepta opt luni și apoi ai naviga împotriva vântului.','Pierzi circa opt luni.']]},
+ {t:'Calicut, august 1498. Relațiile cu Zamorinul s-au stricat, iar musonul se schimbă. Ce faci?',h:0,
+  o:[['Plec imediat.','Calmul și vânturile slabe lungesc traversarea la circa trei luni. Scorbutul ucide mulți oameni, iar Gama trebuie să ardă nava São Rafael pentru că nu mai sunt destui marinari. Asta a făcut Gama.','Pierzi mulți oameni din echipaj.'],
+     ['Aștept musonul de iarnă (noiembrie–decembrie).','Aștepți mai mult, iar neîncrederea Zamorinului crește, dar musonul de iarnă te-ar duce peste ocean. Istoricii încă discută dacă așteptarea era sigură.','Pierzi circa trei luni, dar riști mai puțin pe mare.']]}
+];
+const SORT=[
+ ['Aurul din Mina plătește noi expediții.','gain','Pentru Coroană, da. Aurul a fost scos și vândut de africani, care au primit un preț pentru el.'],
+ ['Zurara descrie familii despărțite la vânzarea de la Lagos, în 1444.','cost','E un cost suportat de captivi și de familiile lor. Zurara îl povestește, dar apără comerțul.'],
+ ['Navigatorii învață sistemul vânturilor din Atlantic.','gain','Cunoștințe noi, folosite apoi sute de ani.'],
+ ['Orașul Kilwa, de pe coasta swahili, e jefuit în 1505.','cost','Un cost pentru Kilwa. Pentru portughezi, același fapt a fost un câștig.'],
+ ['Goa devine capitala Indiei portugheze.','both','Un câștig pentru Portugalia și un cost pentru Sultanatul Bijapur și pentru locuitorii uciși la asalt.'],
+ ['În 1526, regele Afonso I al Kongo scrie Portugaliei că oamenii lui sunt răpiți.','cost','Un cost povestit chiar de un rege african, deci o sursă rară.']
+];
+const VIEWS=[
+ {n:'Curtea portugheză',s:'Coroana voia aur, un drum spre mirodenii fără intermediari și aliați creștini. Expedițiile erau plătite de rege, de Ordinul lui Hristos și de negustori. Harta pe care o vezi e harta pe care o dorea curtea.',q:'Care motive erau religioase, care comerciale și care politice?',r:'De citit: Zurara a scris ca să-l laude pe prințul Henric.'},
+ {n:'Regi africani din Kongo și Coasta de Aur',s:'Conducătorii de pe coastă schimbau aur, fildeș și captivi pe pânză, cai și metal, și își alegeau partenerii. Portughezii au schimbat echilibrul cu nave și forturi. În 1526, regele Afonso I al Kongo i-a scris regelui Portugaliei că negustorii îi răpesc oamenii.',q:'Ce putere aveau conducătorii locali și cum s-a schimbat ea?',r:'De citit: scrisorile lui Afonso I al Kongo (1526), în traducere.'},
+ {n:'Negustori din Oceanul Indian',s:'Negustori din Gujarat, Malabar, din lumea arabă și de pe coasta swahili făceau comerț aici de secole, în general după reguli deschise. Portughezii au venit cu nave înarmate și au cerut permise de navigație. Unii negustori au cooperat, alții au rezistat sau și-au mutat comerțul.',q:'A fost sosirea portughezilor o descoperire, o intruziune sau amândouă?',r:'De citit: Tomé Pires, Suma Oriental (aprox. 1515).'},
+ {n:'Africanii înrobiți',s:'Din 1441, corăbiile portugheze au dus captivi din Africa în Portugalia și pe insulele din Atlantic. Aproape toate sursele păstrate din secolul al XV-lea au fost scrise de cei care câștigau din acest comerț. Vocile celor înrobiți lipsesc în mare parte din arhive.',q:'Ce voce lipsește de pe hartă și cum ai căuta-o?',r:'Istoricii folosesc mărturii mai târzii și urme din registre juridice și bisericești. Citește cu grijă relatarea lui Zurara și întreabă-te ce omite.'}
+];
+
+/* ---------- hartă ---------- */
+const svg=$('#map');
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const gBase=el('g',{},svg),gGrat=el('g',{},svg),gWind=el('g',{},svg),gRoute=el('g',{},svg),gShip=el('g',{},svg),gStops=el('g',{},svg);
+const ship=el('g',{class:'ship'},gShip);const shipIn=el('g',{},ship);const bob=el('g',{class:'bob'},shipIn);
+el('path',{d:'M-14 0H14L9 8H-9Z',fill:'#8A5A2B',stroke:'#2B1B0C','stroke-width':1.5,'stroke-linejoin':'round'},bob);el('path',{d:'M0 -2V-22M0 -22L13 -4H0Z',fill:'#F4EEDD',stroke:'#2B1B0C','stroke-width':1.5,'stroke-linejoin':'round'},bob);el('path',{d:'M-2 -2V-16L-12 -4Z',fill:'#E9E1CB',stroke:'#2B1B0C','stroke-width':1.5,'stroke-linejoin':'round'},bob);el('path',{d:'M7 -14l5 -2l-5 -2',fill:'#E04B3A'},bob);
+ship.style.display='none';
+el('rect',{x:-2000,y:-2000,width:5000,height:5000,fill:'var(--sea)'},gBase);
+[AFRICA,EURASIA,BRAZIL].forEach(a=>el('path',{d:pathOf(a,1),class:'landp'},gBase));
+ISLANDS.forEach(a=>el('path',{d:pathOf(a,1),class:'landp'},gBase));
+[BLACK,CASPIAN].forEach(a=>el('path',{d:pathOf(a,1),class:'waterp'},gBase));
+for(let lo=-40;lo<=100;lo+=20){const x=(lo-LON0)*K;el('line',{x1:x,y1:0,x2:x,y2:H,class:'gl'},gGrat);const t=el('text',{x:x+3,y:H-6,class:'gt'},gGrat);t.textContent=Math.abs(lo)+'°'+(lo<0?'V':lo>0?'E':'')}
+for(let la=40;la>=-40;la-=20){const y=(LAT0-la)*K;el('line',{x1:0,y1:y,x2:W,y2:y,class:'gl'},gGrat);const t=el('text',{x:4,y:y-3,class:'gt'},gGrat);t.textContent=la===0?'Ecuator':Math.abs(la)+'°'+(la>0?'N':'S')}
+function arrow(g,lo,la,dx,dy,cls){const [x,y]=P(lo,la);const a=Math.atan2(dy,dx)*180/Math.PI;const gg=el('g',{transform:`translate(${x} ${y}) rotate(${a})`},g);el('path',{d:'M-9 0H9M9 0L4 -3.5M9 0L4 3.5',class:'wind '+cls,style:`animation-delay:${-((x*7+y*3)%28)/10}s`},gg)}
+function windVec(lo,la){
+  if(la>5&&la<=30)return [-.7,.7,'trade'];
+  if(la<-5&&la>=-30)return [-.7,-.7,'trade'];
+  if(la>30&&la<=46)return [1,-.35,'west'];
+  if(la<-30&&la>=-45)return [1,.2,'west'];
+  return null;
+}
+for(let i=0;i<46;i++){const x=(i*173)%W,y=(i*97)%H;if(isLand(LON0+(x+16)/K,LAT0-y/K))continue;el('path',{d:`M${x} ${y}q8 -5 16 0q8 5 16 0`,class:'sea',style:`animation-delay:${-(i%9)*1.6}s;fill:none;stroke:var(--coast);stroke-width:1.4;stroke-linecap:round`},gBase)}
+for(let lo=-46;lo<=22;lo+=7)for(let la=44;la>=-40;la-=6){if(isLand(lo,la)||la===0)continue;const v=windVec(lo,la);if(v)arrow(gWind,lo,la,v[0],v[1],v[2])}
+gWind.style.display='none';
+
+function cum(px){const c=[0];for(let i=1;i<px.length;i++)c.push(c[i-1]+Math.hypot(px[i][0]-px[i-1][0],px[i][1]-px[i-1][1]));return c}
+LEGS.forEach(r=>{r.px=r.pts.map(p=>P(p[0],p[1]));r.cum=cum(r.px);if(r.cls)r.el=el('path',{class:'route '+r.cls},gRoute)});
+function routePath(r,frac){
+  const tot=r.cum[r.cum.length-1],target=tot*frac;let d='M'+r.px[0][0].toFixed(1)+' '+r.px[0][1].toFixed(1);
+  for(let i=1;i<r.px.length;i++){
+    if(r.cum[i]<=target)d+='L'+r.px[i][0].toFixed(1)+' '+r.px[i][1].toFixed(1);
+    else{const f=(target-r.cum[i-1])/(r.cum[i]-r.cum[i-1]);d+='L'+(r.px[i-1][0]+(r.px[i][0]-r.px[i-1][0])*f).toFixed(1)+' '+(r.px[i-1][1]+(r.px[i][1]-r.px[i-1][1])*f).toFixed(1);break}
+  }
+  return d;
+}
+function pointAt(r,frac){const tot=r.cum[r.cum.length-1],target=tot*frac;for(let i=1;i<r.px.length;i++){if(r.cum[i]>=target||i===r.px.length-1){const seg=(r.cum[i]-r.cum[i-1])||1,f=Math.max(0,Math.min(1,(target-r.cum[i-1])/seg));return [r.px[i-1][0]+(r.px[i][0]-r.px[i-1][0])*f,r.px[i-1][1]+(r.px[i][1]-r.px[i-1][1])*f,r.px[i][0]-r.px[i-1][0]]}}return [r.px[0][0],r.px[0][1],1]}
+const S={year:1488,t:1488.3,sel:null,play:null,vb:{x:0,y:0,w:W,h:H},step:1,dec:{},decI:0,led:{},view:0};
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const ease=p=>.7*p+.3*(.5-.5*Math.cos(Math.PI*p));
+const LP=P(L[0],L[1]);
+const SH={sx:1,face:1,ang:0,at:performance.now(),pend:false,key:''};
+function renderMap(){
+  LEGS.forEach(l=>{if(!l.el)return;const e=ease(clamp01((S.t-l.t0)/(l.t1-l.t0)));
+    if(e!==l.fr){l.fr=e;l.el.setAttribute('d',e>0?routePath(l,e):'')}});
+  let act=null;LEGS.forEach(l=>{if(S.t>=l.t0)act=l});
+  let x=LP[0],y=LP[1],moving=false,dx=0,dy=0;
+  if(act){const pr=clamp01((S.t-act.t0)/(act.t1-act.t0)),e=ease(pr),p=pointAt(act,e);x=p[0];y=p[1];
+    if(pr>0&&pr<1){const de=14/act.cum[act.cum.length-1],a=pointAt(act,Math.max(0,e-de)),b=pointAt(act,Math.min(1,e+de));dx=b[0]-a[0];dy=b[1]-a[1];moving=Math.abs(dx)>.01}}
+  if(moving)SH.face=dx<0?-1:1;
+  const now=performance.now(),k=1-Math.exp(-Math.min(400,now-SH.at)/110);SH.at=now;
+  SH.sx+=(SH.face-SH.sx)*k;
+  const tgt=moving?Math.max(-12,Math.min(12,Math.atan2(dy*(dx<0?-1:1),Math.abs(dx))*180/Math.PI)):0;
+  SH.ang+=(tgt-SH.ang)*k;
+  ship.style.display='';
+  ship.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  shipIn.style.transform=`rotate(${SH.ang.toFixed(1)}deg) scale(${SH.sx.toFixed(3)},1)`;
+  if((Math.abs(SH.sx-SH.face)>.02||Math.abs(SH.ang-tgt)>.2)&&!SH.pend){SH.pend=true;requestAnimationFrame(()=>{SH.pend=false;renderMap()})}
+  const visible=STOPS.filter(s=>s.arr<=S.t+1e-6);const latest=visible[visible.length-1];
+  const key=visible.map(s=>s.id).join()+'|'+S.sel+'|'+(latest?latest.id:'');
+  if(key===SH.key)return;SH.key=key;
+  gStops.textContent='';
+  visible.forEach(s=>{
+    const [x,y]=P(s.lo,s.la);
+    const g=el('g',{class:'mk'+(S.sel===s.id?' sel':''),tabindex:0,role:'button','aria-label':`${s.y}: ${s.n}. Apasă Enter ca să citești.`,'data-id':s.id,transform:`translate(${x} ${y})`},gStops);
+    el('circle',{class:'h',r:22},g);if(latest&&latest.id===s.id&&!reduce)el('circle',{class:'rip',r:10},g);el('circle',{class:'d',r:9},g);
+    if(S.sel===s.id||(latest&&latest.id===s.id)){const t=el('text',{x:14,y:5},g);t.textContent=s.y+' '+s.n;if(x>W*.68){t.setAttribute('x',-14);t.setAttribute('text-anchor','end')}}
+  });
+}
+gStops.addEventListener('click',e=>{if(drag.moved)return;const g=e.target.closest('.mk');if(g)selectStop(g.dataset.id,true)});
+gStops.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.mk');if(g){e.preventDefault();selectStop(g.dataset.id)}}});
+const wrap=$('#mapwrap');
+function applyVB(){const v=S.vb;svg.setAttribute('viewBox',`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`)}
+function clampVB(){const v=S.vb;v.w=Math.max(260,Math.min(W,v.w));v.h=v.w*H/W;v.x=Math.max(0,Math.min(W-v.w,v.x));v.y=Math.max(0,Math.min(H-v.h,v.y))}
+function zoom(f){const v=S.vb;const nx=v.x+v.w/2,ny=v.y+v.h/2;v.w*=f;v.h=v.w*H/W;v.x=nx-v.w/2;v.y=ny-v.h/2;clampVB();applyVB()}
+function pan(dx,dy){S.vb.x+=dx*S.vb.w;S.vb.y+=dy*S.vb.h;clampVB();applyVB()}
+$('#zIn').onclick=()=>zoom(.7);$('#zOut').onclick=()=>zoom(1/.7);$('#zReset').onclick=()=>{S.vb={x:0,y:0,w:W,h:H};applyVB()};
+wrap.addEventListener('keydown',e=>{if(e.target!==wrap)return;const k=e.key;
+  if(k==='ArrowLeft')pan(-.12,0);else if(k==='ArrowRight')pan(.12,0);else if(k==='ArrowUp')pan(0,-.12);else if(k==='ArrowDown')pan(0,.12);
+  else if(k==='+'||k==='=')zoom(.7);else if(k==='-'||k==='_')zoom(1/.7);else return;e.preventDefault()});
+const drag={on:false,moved:false,x:0,y:0};
+wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.mapctl'))return;drag.on=true;drag.moved=false;drag.x=e.clientX;drag.y=e.clientY});
+window.addEventListener('pointermove',e=>{if(!drag.on)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(!drag.moved)return;
+  const r=svg.getBoundingClientRect();S.vb.x-=dx*S.vb.w/r.width;S.vb.y-=dy*S.vb.h/r.height;drag.x=e.clientX;drag.y=e.clientY;clampVB();applyVB()});
+window.addEventListener('pointerup',()=>{drag.on=false;setTimeout(()=>drag.moved=false,0)});
+
+function setT(t){t=Math.max(1415,Math.min(1515.999,t));S.t=t;const y=Math.min(1515,Math.floor(t));
+  if(y!==S.year){S.year=y;$('#yearOut').textContent=y;$('#year').value=y;$('#year').setAttribute('aria-valuetext',String(y))}
+  renderMap()}
+function setYear(y){y=Math.max(1415,Math.min(1515,y));S.year=-1;setT(y+.999)}
+let raf=0,last=0,glide=null;
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+function loop(ts){raf=0;const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;let more=false;
+  if(glide){glide.k+=dt/glide.d;const k=Math.min(1,glide.k),e=1-Math.pow(1-k,3);setT(glide.f+(glide.to-glide.f)*e);if(k<1)more=true;else glide=null}
+  else if(S.play===true){setT(S.t+dt*playRate());if(S.t>=1515.999)stopPlay();else more=true}
+  if(more)kick()}
+function playRate(){let act=null,nxt=null;for(const l of LEGS){if(S.t>=l.t0)act=l;else{nxt=l;break}}
+  const moving=act&&S.t<act.t1;
+  if(moving){const v=act.cum[act.cum.length-1]/(act.t1-act.t0);return Math.min(S.t<1497?7.5:2.2,520/v)}
+  const gap=nxt?nxt.t0-S.t:1;return gap>1.5?14:Math.min(14,Math.max(2.2,gap*5))}
+function glideTo(to,d){if(reduce||Math.abs(to-S.t)<.01){setT(to);return}glide={f:S.t,to,k:0,d:d||1.1};kick()}
+function flyTo(lo,la){const [x,y]=P(lo,la);const w=Math.min(S.vb.w,W*.5),h=w*H/W;const to={x:Math.max(0,Math.min(W-w,x-w/2)),y:Math.max(0,Math.min(H-h,y-h/2)),w,h};
+  if(reduce){S.vb=to;applyVB();return}
+  const fr={...S.vb},t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);S.vb={x:fr.x+(to.x-fr.x)*e,y:fr.y+(to.y-fr.y)*e,w:fr.w+(to.w-fr.w)*e,h:fr.h+(to.h-fr.h)*e};applyVB();if(k<1)requestAnimationFrame(f)})(t0)}
+function selectStop(id,fly){
+  const s=SB[id];if(s.arr>S.t+1e-6){stopPlay();glideTo(s.arr)}S.sel=id;if(fly)flyTo(s.lo,s.la);
+  $('#stopCard').innerHTML=`<h3>${s.y}: ${s.n}</h3><p>${s.what}</p>
+   <div class="cols"><div class="gain"><b>✓ Ce s-a câștigat</b><p>${s.gain}</p></div><div class="cost"><b>✗ Ce a costat</b><p>${s.cost}</p></div></div>
+   <p class="src">Sursă de citit: ${s.src}</p>`;
+  renderMap();
+}
+function stopPlay(){if(S.play&&S.play!==true)clearInterval(S.play);S.play=null;glide=null;$('#play').setAttribute('aria-pressed','false');$('#play').textContent='▶ Redă'}
+$('#year').addEventListener('input',e=>{stopPlay();setYear(+e.target.value)});
+$('#play').onclick=()=>{
+  if(S.play){stopPlay();return}
+  if(S.t>=1515.9)setT(1415);
+  $('#play').setAttribute('aria-pressed','true');$('#play').textContent='❚❚ Pauză';
+  if(reduce){S.play=setInterval(()=>{const n=STOPS.find(s=>s.arr>S.t+1e-6);if(!n){stopPlay();return}setT(n.arr)},1500)}
+  else{S.play=true;kick()}
+};
+$('#next').onclick=()=>{stopPlay();const n=STOPS.find(s=>s.arr>S.t+1e-6);if(n){selectStop(n.id,true)}else{setT(1415);S.sel=null;renderMap()}};
+$('#lyWind').onchange=e=>gWind.style.display=e.target.checked?'':'none';
+$('#seeWind').onclick=()=>{$('#lyWind').checked=true;gWind.style.display='';go(2)};
+
+/* ---------- provocarea ---------- */
+function renderChal(){
+  const box=$('#chalBox');
+  if(S.decI>=DEC.length){
+    const same=DEC.filter((d,i)=>S.dec[i]===d.h).length;
+    box.innerHTML=`<h3>Călătorie încheiată</h3><p>Ai ales ca Gama de <b>${same} din ${DEC.length}</b> ori. În realitate, prima călătorie a lui Gama a durat peste doi ani (iulie 1497 – septembrie 1499), iar circa doi din trei oameni nu s-au mai întors.</p>
+    <p class="src">A alege altfel nu înseamnă mereu a alege mai rău. Gama avea mult mai puține informații decât ai tu. Modelul e simplificat.</p>
+    <div><button class="btn primary" id="again">Încearcă din nou</button></div>`;return;
+  }
+  const d=DEC[S.decI],done=S.dec[S.decI]!==undefined;
+  box.innerHTML=`<p class="src">Decizia ${S.decI+1} din ${DEC.length}</p><p class="lead">${d.t}</p>
+   <div class="opts">${d.o.map((o,i)=>`<button class="opt ${done&&S.dec[S.decI]===i?'pick':''}" data-opt="${i}" ${done?'disabled':''}>${String.fromCharCode(65+i)}. ${o[0]}</button>`).join('')}</div>
+   ${done?(()=>{const c=S.dec[S.decI],o=d.o[c];return `<div class="result"><span class="tag ${c===d.h?'ok':'no'}">${c===d.h?'✓ La fel ca în realitate':'✗ Nu așa s-a întâmplat'}</span><p><b>Ce s-a întâmplat în realitate:</b> ${o[1]}</p><p class="src">Consecință: ${o[2]}</p></div>
+   <div><button class="btn primary" id="nextDec">${S.decI<DEC.length-1?'Următoarea decizie →':'Vezi rezultatul →'}</button></div>`})():''}`;
+}
+$('#chalBox').addEventListener('click',e=>{
+  const o=e.target.closest('[data-opt]');
+  if(o){if(S.dec[S.decI]!==undefined)return;S.dec[S.decI]=+o.dataset.opt;renderChal();$('#nextDec')&&$('#nextDec').focus();return}
+  if(e.target.id==='nextDec'){S.decI++;renderChal();const f=$('#chalBox .opt,#again');f&&f.focus()}
+  if(e.target.id==='again'){S.dec={};S.decI=0;renderChal()}
+});
+
+/* ---------- sortare ---------- */
+function renderSort(){
+  $('#sort').innerHTML=SORT.map((c,i)=>{const a=S.led[i];const st=a?(a===c[1]?'right':'wrong'):'';
+   return `<div class="sortcard ${st}"><p>${c[0]}</p><div class="row" role="group" aria-label="Alege pentru: ${c[0]}">
+   ${[['gain','✓ Câștig'],['cost','✗ Cost'],['both','⇄ Și, și']].map(([k,l])=>`<button class="btn" data-led="${i}" data-k="${k}" aria-pressed="${a===k}">${l}</button>`).join('')}</div>
+   <p aria-live="polite">${a?(a===c[1]?'<span class="tag ok">✓ Așa e de obicei citit.</span> ':'<span class="tag no">✗ Mulți istorici văd altfel.</span> ')+c[2]:''}</p></div>`}).join('');
+  const done=Object.keys(S.led).length===SORT.length;const n=$('#histNote');n.hidden=!done;
+  if(done)n.innerHTML=`<b>Ce spun istoricii.</b> Sunt de acord că expansiunea portugheză a creat legături și cunoștințe noi și că nu poate fi despărțită de violență, înrobire și comerț armat. Nu sunt de acord cât de mare a fost puterea portughezilor. Sanjay Subrahmanyam arată că în Asia puterea lor a fost adesea limitată și a depins de aliați locali.`;
+}
+$('#sort').addEventListener('click',e=>{const b=e.target.closest('[data-led]');if(!b)return;S.led[+b.dataset.led]=b.dataset.k;renderSort();const f=$(`[data-led="${b.dataset.led}"][data-k="${b.dataset.k}"]`);f&&f.focus({preventScroll:true})});
+
+/* ---------- puncte de vedere ---------- */
+function renderViews(){
+  $('#viewTabs').innerHTML=VIEWS.map((v,i)=>`<button class="btn" data-v="${i}" aria-pressed="${S.view===i}">${v.n}</button>`).join('');
+  const v=VIEWS[S.view];
+  $('#viewCard').innerHTML=`<h3>${v.n}</h3><p>${v.s}</p><p><b>Întreabă-te:</b> ${v.q}</p><p class="src">${v.r}</p>`;
+}
+$('#viewTabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=+b.dataset.v;renderViews();const f=$(`[data-v="${S.view}"]`);f&&f.focus({preventScroll:true})});
+
+/* ---------- pași ---------- */
+const N=6;
+function go(n,focus=true){
+  S.step=Math.max(1,Math.min(N,n));
+  $$('.step').forEach(s=>s.hidden=+s.dataset.step!==S.step);
+  $('#progFill').style.width=(S.step/N*100)+'%';
+  $('#progBar').setAttribute('aria-valuenow',S.step);
+  $('#stepNo').textContent=`Pasul ${S.step} din ${N}`;
+  $('#back').disabled=S.step===1;
+  $('#fwd').disabled=S.step===N;
+  if(S.step!==2)stopPlay();
+  else if(!S.intro&&!reduce){S.intro=1;S.vb={x:0,y:0,w:W,h:H};applyVB();S.sel=null;setT(1415);setTimeout(()=>{if(S.step===2&&!S.play)$('#play').click()},700)}
+  if(focus){const h=$(`.step[data-step="${S.step}"] h2`);h.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+$('#back').onclick=()=>go(S.step-1);$('#fwd').onclick=()=>go(S.step+1);
+
+renderChal();renderSort();renderViews();
+setT(1488.3);selectStop('cape');
+go(1,false);
+})();
+</script>

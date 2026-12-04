@@ -1,0 +1,18 @@
+Istorie-fisiere-finale/
+├── index.html                      pagina de pornire cu linkuri
+├── STRUCTURA.txt                   acest fișier
+├── site-uri/
+│   ├── drumul-regilor.html
+│   ├── pe-urmele-vantului.html
+│   ├── nume-si-chipuri.html
+│   └── roma-interactiva.html
+├── planuri-de-lectie/
+│   ├── planuri-de-lectie-clasa-XI.html
+│   └── plan-roma-antica.html
+├── materiale/
+│   ├── roma-antica-fisa.html
+│   ├── 2_roma_antica.docx
+│   └── Prezentare_Istorie.pptx   (de copiat aici de la voi: 30 MB, prea mare pentru arhivă)
+└── antet/
+    └── Antet-Lisabona-Popa-Anca-Cornelia.pdf
+LearningApps (3 exerciții): linkuri în index.html.
