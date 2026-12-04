@@ -1,5 +1,6 @@
 Istorie-fisiere-finale/
 ├── index.html                      pagina de pornire cu linkuri
+├── README.md                       ce conține, limite, cum se folosește
 ├── STRUCTURA.txt                   acest fișier
 ├── site-uri/
 │   ├── drumul-regilor.html
@@ -14,5 +15,6 @@ Istorie-fisiere-finale/
 │   ├── 2_roma_antica.docx
 │   └── Prezentare_Istorie.pptx   (de copiat aici de la voi: 30 MB, prea mare pentru arhivă)
 └── antet/
-    └── Antet-Lisabona-Popa-Anca-Cornelia.pdf
+    ├── Portofoliu-educational-antet-si-fisa.pdf
+    └── Portofoliu-educational-complet.pdf   (26 pagini: tot portofoliul)
 LearningApps (3 exerciții): linkuri în index.html.
